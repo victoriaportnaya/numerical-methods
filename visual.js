@@ -828,7 +828,9 @@ function graph14(data,width=650,hidden=new Set()){
   series.push({name:'',pts:seq(n,k=>{const x=Math.cos(Math.PI*(2*k+1)/(2*n));return [x,1/(1+25*x*x)]}).reverse(),c:2,style:'dots'})
  }
  const W=Math.max(234,Math.min(1120,Math.round(width||580))),mobile=W<430,small=W<320;
- const zoom=i===0||!!band, H=Math.round(Math.max(mobile?254:286,Math.min(408,W*(square?.73:.565))))+(zoom?54:0);
+ const zoom=i===0||!!band,room=typeof window!=='undefined'&&window.innerHeight||960;
+ const natural=Math.round(Math.max(mobile?229:270,Math.min(404,W*(square?.73:.565))))+(zoom?54:0);
+ const H=mobile?natural:Math.min(natural,Math.max(square?335:zoom?320:285,room-442));
  const [blue,gold,green,violet]=hues14,white='#f5faff',soft='#bfd5ee',base='#0c1d39';
  const num=t=>Math.round(t*100)/100,round=t=>String(+t.toPrecision(8));
  const fs=small?11.2:mobile?12:13.2;
@@ -998,7 +1000,7 @@ function graph14(data,width=650,hidden=new Set()){
   }
  }
  if(i===21&&!skip(0)){const [s,z]=series[0].pts.at(-1);marks+=dot(x(s),y(z),blue)}
- if(i===29&&!skip(3)){const [s,z]=series[3].pts.at(-1);front+=dot(x(s),y(z),blue)}
+ if(i===29&&!skip(3)&&series[3].pts.length){const [s,z]=series[3].pts.at(-1);front+=dot(x(s),y(z),blue)}
  out+=marks+front;
  if(zoom){
   const h=stats[0][1],low=band?band[0]:1+Math.floor(.3/h)*h,high=band?band[1]:low+h;
@@ -1054,7 +1056,8 @@ function controls14(i){
  <input id="variable" type="range" min="${a[4]}" max="${a[5]}" step="${a[6]}" value="${read('parameter'+i,a[7])}"><button class="circle" id="plus" aria-label="${L('Step forward','Крок уперед')}">+</button></div>
  <div class="sweep-actions"><button id="sweep"></button><button class="circle" id="restore" aria-label="${L('Reset parameter','Відновити параметр')}" title="${L('Reset parameter','Відновити параметр')}">${icon('rotate')}</button></div></div>
  <div id="metrics" aria-live="polite"></div>
- <div class="lab-variants"><span>${L('Compare settings','Порівняти значення')}</span>${contrasts[i].v.map((n,k)=>`<button type="button" data-lab-value="${n}" aria-pressed="false">${compareLabel(i,k)}</button>`).join('')}</div></div>`
+ <div class="lab-variants"><span>${L('Compare settings','Порівняти значення')}</span>${contrasts[i].v.map((n,k)=>`<button type="button" data-lab-value="${n}" aria-pressed="false">${compareLabel(i,k)}</button>`).join('')}</div>
+ <a href="#lesson/${i+1}/further/2" class="jump14">${nmGlyph("lesson")}${L("Why it works","Як це працює")} →</a></div>`
 }
 function stage14(i){
  return `<div id="labContent"><div class="layout14">
@@ -1062,7 +1065,6 @@ function stage14(i){
  <div class="plot-scroll"><div id="chart"></div></div>
  <figcaption class="probe-hint">${L('Select a point to inspect it. Use ← → to move.','Виберіть точку на графіку. Рухайтеся клавішами ← →.')}</figcaption></figure>
  ${controls14(i)}
- <div class="explain14"><div><div class="lab-conclusion" id="conclusion" hidden></div><div class="guide14">${prose(esc(theory14[i][1][lang]))}</div></div>
- <a href="#lesson/${i+1}/further/2" class="jump14">${nmGlyph("lesson")}${L("Why it works","Як це працює")} →</a></div>
+ <div class="explain14"><div><div class="lab-conclusion" id="conclusion" hidden></div><div class="guide14">${prose(esc(theory14[i][1][lang]))}</div></div></div>
  </div></div>`
 }

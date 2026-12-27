@@ -12,6 +12,7 @@ function experiment(i){
 function attachPlot(i){
   const s=$('#variable'),box=$('#chart'),play=$('#sweep'),a=labs[i];
   let timer=null,first14=true;
+  if(!Number.isFinite(+s.value)||+s.value<a[4]||+s.value>a[5])s.value=a[7];
   const hidden14=new Set();
   const keys=$('#key');
   keys.onclick=e=>{

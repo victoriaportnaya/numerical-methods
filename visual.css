@@ -128,3 +128,37 @@
  #labContent .sliders .circle,#labContent .sliders #restore,#labContent .sliders #sweep{width:32px;min-width:32px}
  #labContent .sliders #variable{min-width:28px}
 }
+.study.lesson-room #experiment #labContent .panel14 .jump14{justify-content:center;grid-column:1/-1;padding:10px 12px;font-size:.89rem;line-height:1.32;text-align:center}
+.study.lesson-room #experiment #labContent #metrics{padding:8px 0;background:none;border-block-color:var(--edge)}
+.study.lesson-room #experiment #labContent .explain14 :is(.guide14,.lab-conclusion){max-width:85ch}
+#labContent .stage14 #key button{border:1px solid #cbe1ff24;background:#a8cfff08}
+#labContent .stage14 #key button:hover{background:#a8cfff22}
+#labContent #variable{appearance:none;-webkit-appearance:none;background:transparent;height:34px}
+#labContent #variable::-webkit-slider-runnable-track{height:6px}
+#labContent #variable::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;background:#315eea;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #315eeac0,0 1px 4px #1742a644}
+#labContent #variable::-moz-range-track{height:6px;background:var(--edge);border-radius:9px}
+#labContent #variable::-moz-range-progress{height:6px;background:#315eea;border-radius:9px}
+#labContent #variable::-moz-range-thumb{background:#315eea;border:2px solid white;border-radius:50%}
+@container play (max-width:726px){
+ .study.lesson-room #experiment #labContent #metrics{border:0;padding:0}
+ .study.lesson-room #experiment #labContent .panel14 .jump14{grid-column:2;grid-row:2}
+ .study.lesson-room #experiment #labContent .panel14 .lab-variants{grid-column:1;grid-row:2}
+}
+@container play (max-width:508px){
+ .study.lesson-room #experiment #labContent #metrics{padding-top:7px;border-top:1px solid var(--edge)}
+ #labContent .stage14 .plot-scroll{margin:0}
+ .study.lesson-room #experiment #labContent .stage14 #key{padding:6px 4px 0}
+ .study.lesson-room #experiment #labContent .panel14{gap:6px}
+}
+@container studyspace (max-width:590px){
+ .study.lesson-room.book12 .reading>article>#experiment.part>h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+ .study.lesson-room.book12 #experiment .lab-intro{margin-bottom:9px;gap:8px}
+ .study.lesson-room.book12 #experiment .lab-intro p{font-size:.865rem;line-height:1.32}
+}
+@media(max-height:820px){
+ .study.lesson-room.book12 .reading>article>#experiment.part>h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+ .study.lesson-room #experiment #labContent .panel14{gap:8px}
+}
+@media(forced-colors:active){
+ #labContent #variable{-webkit-appearance:auto;appearance:auto}
+}
