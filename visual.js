@@ -5,8 +5,8 @@ const theory14=[
    "Чому додатковий біт не завжди зменшує похибку"
   ],
   [
-   "The lower scale magnifies the two neighbors of 1.3. The blue dot is the input. The amber segment measures the distance to the nearest grid value.",
-   "Нижня шкала збільшує проміжок між сусідами числа 1,3. Блакитна точка позначає вхідне число, жовтий відрізок — відстань до найближчого вузла."
+   "The lower scale magnifies the grid interval containing x. The blue dot is the input. The amber segment measures the distance to the nearest grid value.",
+   "Нижня шкала збільшує інтервал сітки з числом x. Блакитна точка позначає вхідне число, жовтий відрізок — відстань до найближчого вузла."
   ],
   [
    "In [1,2) the leading binary digit is fixed. With p significant bits, the other p − 1 digits give a uniform spacing h = 2¹⁻ᵖ. Let a be the nearest grid value on the left and write x = a + θh with 0 ≤ θ < 1. The distances to the two candidates are θh and (1 − θ)h.",
@@ -814,6 +814,46 @@ const theory14=[
 // Coordinates and hit targets share one SVG viewBox. Always keep the axes
 // fixed when a series is hidden, so differences remain visually meaningful.
 const hues14=['#62d9ff','#ffbc68','#63eeae','#d9acff'];
+// Highlight a quantity that the learner can reproduce from this experiment.
+// Anchors are in data coordinates. Hidden series never keep their labels.
+function landmark15(data,skip){
+ const {series:s,stats,lesson:i,line:k,band}=data;
+ const v=j=>stats[j][1],p=j=>s[j].pts;
+ const f=n=> (n===0?'0':Math.abs(n)>=10000||Math.abs(n)<.001?n.toExponential(2):String(+n.toPrecision(5))).replace(/-/g,'−');
+ const tag=(j,pt,name,n)=>skip(j)||!pt?null:[pt[0],pt[1],s[j].c,name+' '+f(n)];
+ const last=(j,label)=>tag(j,p(j).at(-1),label,p(j).at(-1)[1]);
+ switch(i){
+  case 0:return tag(1,[data.input??1.3,v(1)],'fl(x) =',v(1));
+  case 1:return tag(0,[k,v(1)],'a / b =',v(1));
+  case 2:return last(0,'x₆₀ =');
+  case 3:return tag(1,p(1)[0],'m =',v(2));
+  case 4:case 5:return tag(2,p(2)[1],'xₙ₊₁ =',v(1));
+  case 6:return tag(0,[k,k],'|1/a| =',v(1))||tag(1,[k,-k],'|m| =',v(2));
+  case 7:return tag(0,[k,Math.log10(2/3)+3*k],'LU ≈',v(0));
+  case 8:return last(2,'SOR ·')||last(1,'GS ·')||last(0,'J ·');
+  case 9:return last(0,'λ̂₁₅ =');
+  case 10:return tag(2,p(2)[1],'x₁ =',v(0));
+  case 11:return k>1?tag(1,[k,v(1)],'x₊ =',v(1))||tag(2,[k,v(2)],'x₋ =',v(2)):tag(0,[k,0],'x =',0);
+  case 12:return tag(1,[.95,v(1)],'Pᵤ =',v(1))||tag(2,[.95,v(2)],'P꜀ =',v(2));
+  case 13:return tag(0,[.5,v(1)],'S(½) =',v(1));
+  case 14:return tag(1,p(1).at(-1),'y =',p(1).at(-1)[1]);
+  case 15:return tag(1,p(1)[k-1],'|e₀| =',v(2));
+  case 16:return tag(0,p((s.length-1)/2)[1],'Tₙ ≈',v(1));
+  case 17:return tag(1,p(1).reduce((a,b)=>a[1]>b[1]?a:b),L('Nodes','Вузли'),v(2));
+  case 18:return tag(1,p(1)[1],'y₁ =',v(0));
+  case 19:return last(3,'RK4 ·')||last(2,'RK2 ·')||last(1,'yₙ =');
+  case 20:return tag(1,p(1).at(-1),'|Δr| =',v(1));
+  case 21:return last(0,'y(1) =');
+  case 23:return last(0,'u₈ =')||last(1,'u₈ =')||last(2,'u₈ =');
+  case 24:return tag(3,p(3)[0],'qᵀb =',v(0));
+  case 25:return tag(1,[0,v(0)],'σ₂ =',v(0));
+  case 26:return tag(2,p(2)[0],'x₂* =',p(2)[0][1]);
+  case 27:return tag(0,[v(0),(v(0)-3)**2],'m =',v(0));
+  case 28:return last(1,'y₁₂ =')||last(0,'x₁₂ =');
+  case 29:return last(3,'I ≈');
+ }
+}
+
 function graph14(data,width=650,hidden=new Set()){
  const {series:input,stats,heat,square,band,line,X,Y,lesson:i}=data;
  const series=input.map(s=>({...s}));
@@ -855,6 +895,24 @@ function graph14(data,width=650,hidden=new Set()){
    out+=rect(x,y,u-.55,u-.55,color(z),num(u*.13));
    probes.push([x+u/2,y+u/2,'('+k+', '+j+')  ·  '+fmt(z),color(z),L('Grid point','Вузол сітки')])
   }));
+  // Isotherms are interpolated on edges between adjacent sample centers.
+  let contours='';
+  for(const level of [10,25,50,75]){
+   for(let j=0;j<n-1;j++)for(let k=0;k<n-1;k++){
+    const corners=[[k,j],[k+1,j],[k+1,j+1],[k,j+1]],hits=[];
+    for(let r=0;r<4;r++){
+     const [x,y]=corners[r],[a,b]=corners[(r+1)%4],lo=heat[y][x],hi=heat[b][a];
+     if((lo<level)===(hi<level))continue;
+     const f=(level-lo)/(hi-lo);
+     hits.push([num(ox+u*(x+.5+f*(a-x))),num(oy+u*(y+.5+f*(b-y)))])
+    }
+    if(hits.length===2)contours+='M'+hits[0]+'L'+hits[1]
+   }
+  }
+  if(contours)out+=stroke(contours,'#08204a',2.5,'opacity=".36"')+stroke(contours,'#fff',1.3,'opacity=".9"');
+  const px=ox+size/2,py=oy+size/2,ty=py+size*.24;
+  out+='<g class="callout15">'+stroke('M'+px+' '+(py+u*.5)+'V'+ty,white,1.4);
+  out+=rect(px-45,ty-1,90,27,'#081933',7,.95)+text14(px,ty+17,'u = '+Number(stats[0][1].toPrecision(4)),'middle',white,fs)+'</g>';
   const sx=ox+size+15;
   for(let k=0;k<120;k++)out+=rect(sx,oy+size*k/120,9,size/120+.4,color(100-100*k/119));
   for(let z of [0,25,50,75,100])out+=text14(sx+14,oy+size*(1-z/100)+4,z,'start');
@@ -879,7 +937,35 @@ function graph14(data,width=650,hidden=new Set()){
  const x=z=>num(l+(z-a)/(b-a)*(r-l)),y=z=>num(bm-(z-c)/(d-c)*(bm-t));
  const path=p=>'M'+p.map(([u,v])=>x(u)+','+y(v)).join('L');
  const wash=(p,j,opacity=1)=>`<path d="${path(p)}Z" fill="url(#wash14-${j})" opacity="${opacity}"/>`;
- const probe=(u,v,color,name)=>probes.push([x(u),y(v),fmt(u)+',  '+fmt(v),color,name]);
+ const probe=(u,v,color,name)=>probes.push([x(u),y(v),fmt(u)+',  '+fmt(v),color,name,u]);
+ // Compare only common abscissas. Exact references are evaluated analytically,
+ // so a cursor between samples never invents a numerical iteration.
+ if([0,1,6,7,8,9,11,12,13,14,15,18,19,23,28,29].includes(i)){
+  data.probe.compare=idx=>{
+   const u=probes[idx]?.[5];
+   if(!Number.isFinite(u))return null;
+   const rows=[];
+   series.forEach(({name,c:color,pts:p},j)=>{
+    if(!name||skip(j)||i===29&&j<2)return;
+    let z;
+    if(i===0)z=j?gridRound15(u,stats[0][1]):u;
+    else if(i===1&&j===1)z=1;
+    else if(i===6)z=j?-u:u;
+    else if(i===7)z=j?Math.log10(2)+2*u:Math.log10(2/3)+3*u;
+    else if(i===9&&j===1)z=4;
+    else if(i===11)z=j===0?0:u>=1?(j===1?1:-1)*Math.sqrt((u-1)*8/3):null;
+    else if(i===12&&j===0)z=1/(1+25*u*u);
+    else if(i===13&&j===1)z=p[1][1]*Math.min(u,2-u);
+    else if(i===18&&j===0)z=Math.exp(-2*u);
+    else if(i===19&&j===0)z=Math.exp(u);
+    else if(i===29&&j===2)z=1/3;
+    else z=p.find(v=>Math.abs(v[0]-u)<1e-9)?.[1];
+    if(Number.isFinite(z))rows.push([name,fmt(z),hues14[color],y(z)])
+   });
+   return rows.length>=2?[X+' = '+(i===0?round(u):fmt(u)),rows]:null
+  };
+ }
+
  function ticks(lo,hi,count){
   const raw=(hi-lo)/count,unit=10**Math.floor(Math.log10(raw)),inc=[1,2,2.5,5,10].find(m=>m*unit>=raw)*unit;
   const list=[];for(let j=Math.ceil(lo/inc-1e-8);j<=Math.floor(hi/inc+1e-8)&&list.length<14;j++)list.push(+(j*inc).toPrecision(10));return list
@@ -902,7 +988,19 @@ function graph14(data,width=650,hidden=new Set()){
   out+=rect(x(band[0]),t,Math.max(1,x(band[1])-x(band[0])),bm-t,green,1,.16);
   band.forEach(v=>out+=stroke('M'+x(v)+' '+t+'V'+bm,green,1.2,'opacity=".78"'))
  }
- const lineX=i===0?1.3:i===12?.95:line;
+ const focusX=data.input??1.3;
+ const lineX=i===0?focusX:i===12?.95:line;
+ if(i===0&&!skip(1)){
+  const h=stats[0][1],f=stats[1][1],L0=x(Math.max(1,f-h/2)),R0=x(Math.min(2,f+h/2));
+  out+=rect(L0,t,R0-L0,bm-t,gold,1,.105);
+  out+=stroke('M'+L0+' '+t+'V'+bm+'M'+R0+' '+t+'V'+bm,gold,1,'opacity=".5" stroke-dasharray="3 5"');
+  if(!skip(0)){
+   for(let k=0;k<=Math.round(1/h);k++){
+    const z=1+k*h,lo=Math.max(1,z-h/2),hi=Math.min(2,z+h/2);
+    out+=wash([[lo,z],[hi,z],[hi,hi],[lo,lo]],1,z===f?1:.56)
+   }
+  }
+ }
  if(lineX!=null)out+=stroke('M'+x(lineX)+' '+t+'V'+bm,'#e1eeffaf',1.35,'stroke-dasharray="3 5"');
  if((i===2||i===17)&&!skip(0))out+=wash([...series[0].pts,[b,0],[a,0]],0);
  const pair=({11:[1,2,2],12:[0,1,1],13:[0,1,0],18:[0,1,1],19:[0,1,1],24:[1,3,2],29:[0,1,2]})[i];
@@ -924,9 +1022,9 @@ function graph14(data,width=650,hidden=new Set()){
  }
  if(i===0){
   const h=stats[0][1],fl=stats[1][1];
-  if(!skip(0)){series[0].pts=curve(1,2,v=>v,128);front+=dot(x(1.3),y(1.3),blue,4.4);probe(1.3,1.3,blue,series[0].name)}
-  if(!skip(1)){front+=dot(x(1.3),y(fl),gold,4.2);probe(1.3,fl,gold,series[1].name)}
-  if(!skip(0)&&!skip(1))out+=stroke('M'+x(1.3)+' '+y(1.3)+'V'+y(fl),gold,2.7)
+  if(!skip(0)){series[0].pts=curve(1,2,v=>v,128);front+=dot(x(focusX),y(focusX),blue,4.4);probe(focusX,focusX,blue,series[0].name)}
+  if(!skip(1)){front+=dot(x(focusX),y(fl),gold,4.2);probe(focusX,fl,gold,series[1].name)}
+  if(!skip(0)&&!skip(1))out+=stroke('M'+x(focusX)+' '+y(focusX)+'V'+y(fl),gold,2.7)
  }
  if((i===4||i===5)&&!skip(2)){
   const [[u,v],[s]]=series[2].pts;
@@ -1002,10 +1100,39 @@ function graph14(data,width=650,hidden=new Set()){
  if(i===21&&!skip(0)){const [s,z]=series[0].pts.at(-1);marks+=dot(x(s),y(z),blue)}
  if(i===29&&!skip(3)&&series[3].pts.length){const [s,z]=series[3].pts.at(-1);front+=dot(x(s),y(z),blue)}
  out+=marks+front;
+ // Pick the closest clear label position, including on narrow phone screens.
+ const pin=landmark15(data,skip);
+ if(pin){
+  const [u,v,hue,label]=pin,px=x(u),py=y(v),color=hues14[hue],font=fs+.55;
+  const w=Math.min(r-l-8,Math.max(69,Math.round(label.length*font*.596)+22)),h=mobile?26:30;
+  let best=Infinity,bx=0,by=0;
+  for(const dx of [1,-1,0])for(const dy of [-1,1,0]){
+   if(!dx&&!dy)continue;
+   const cx=Math.min(r-w-4,Math.max(l+4,px+dx*(w/2+(mobile?15:27))-w/2));
+   const cy=Math.min(bm-h-4,Math.max(t+4,py+dy*(h/2+(mobile?18:26))-h/2));
+   const vx=Math.max(0,Math.abs(px-cx-w/2)-w/2),vy=Math.max(0,Math.abs(py-cy-h/2)-h/2);
+   if(Math.hypot(vx,vy)<12)continue;
+   let score=Math.hypot(vx,vy)+(dx&&dy?0:25);
+   for(const [sx,sy] of probes)if(sx>cx-6&&sx<cx+w+6&&sy>cy-6&&sy<cy+h+6)score+=24;
+   if(score<best){best=score;bx=cx;by=cy}
+  }
+  if(Number.isFinite(best)){
+   const ex=Math.max(bx+10,Math.min(px,bx+w-10)),ey=Math.max(by+5,Math.min(py,by+h-5));
+   out+=`<g class="callout15" pointer-events="none">`;
+   out+=stroke(`M${px} ${py}L${ex} ${ey}`,color,1.35,'opacity=".86"');
+   out+=point(px,py,10,'none',`class="halo15" stroke="${color}" stroke-width="1.2" opacity=".62"`);
+   out+=point(px,py,4.6,color,'stroke="#0d1f3d" stroke-width="1.6"');
+   out+=rect(bx,by,w,h,'#081a36',8,.97);
+   out+=`<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="8" fill="${color}" fill-opacity=".065" stroke="${color}" stroke-opacity=".7"/>`;
+   out+=text14(bx+w/2,by+h/2+font*.35,label,'middle',color,font)+'</g>';
+   if(!probes.some(p=>p[0]===px&&p[1]===py))probe(u,v,color,label);
+  }
+ }
+
  if(zoom){
-  const h=stats[0][1],low=band?band[0]:1+Math.floor(.3/h)*h,high=band?band[1]:low+h;
-  const exact=i===0?1.3:i===3?Math.SQRT2:3,tag=i===0?'1.3':i===3?'√2':'3';
-  const gap=small?36:mobile?44:60,tx=z=>num(gap+(W-2*gap)*(z-low)/(high-low)),ay=H-30;
+  const h=stats[0][1],low=band?band[0]:Math.min(2-h,1+Math.floor((focusX-1)/h)*h),high=band?band[1]:low+h;
+  const exact=i===0?focusX:i===3?Math.SQRT2:3,tag=i===0?round(focusX):i===3?'√2':'3';
+  const gap=small?39:mobile?46:60,tx=z=>num(gap+(W-2*gap)*(z-low)/(high-low)),ay=H-30;
   const answer=i===0?stats[1][1]:(low+high)/2,cl=i===0?gold:green;
   out+=rect(10,H-56,W-20,51,'#99c1ff',10,.085);
   out+=stroke('M'+gap+' '+ay+'H'+(W-gap),'#a7c0df',1.6);
@@ -1015,16 +1142,21 @@ function graph14(data,width=650,hidden=new Set()){
    out+=text14(tx(limit),ay+18,round(limit),'middle',white,small?10.9:fs);
    probes.push([tx(limit),ay,round(limit),cl,i===0?L('Grid value','Вузол сітки'):L('Endpoint','Кінець відрізка')])
   }
+  if(i===0){
+   const middle=(low+high)/2;
+   out+=stroke('M'+tx(middle)+' '+(ay-5)+'v10',soft,1.3);
+   if(!skip(1))out+=point(tx(answer),ay,7.6,'none',`stroke="${gold}" stroke-width="2.1"`)
+  }
   if(i===27&&!skip(1)){
    for(const [u,v] of series[1].pts){
     out+=point(tx(u),ay,4.2,gold,'stroke="#12284a" stroke-width="1.2"');
     probes.push([tx(u),ay,fmt(u)+', '+fmt(v),gold,series[1].name])
    }
-  }else{
+  }else if(i!==27&&!skip(1)){
    out+=dot(tx(answer),ay,gold,4.1);
    probes.push([tx(answer),ay,round(answer),gold,series[1].name])
   }
-  out+=dot(tx(exact),ay,blue,4.75)+text14(tx(exact),ay-10,tag,'middle',blue,fs);
+  out+=dot(tx(exact),ay,blue,4.75)+text14(tx(exact),ay-10,tag,'middle',blue,tag.length>=8?Math.min(11.6,fs):fs);
   probes.push([tx(exact),ay,round(exact),blue,i===0?L('Input','Вхідне число'):i===3?L('Root','Корінь'):L('Minimizer','Мінімізатор')])
  }
  return out+'</svg>'
@@ -1063,7 +1195,10 @@ function stage14(i){
  return `<div id="labContent"><div class="layout14">
  <figure class="plot stage14"><div id="key" role="group" aria-label="${L('Visible series','Видимі ряди')}"></div>
  <div class="plot-scroll"><div id="chart"></div></div>
- <figcaption class="probe-hint">${L('Select a point to inspect it. Use ← → to move.','Виберіть точку на графіку. Рухайтеся клавішами ← →.')}</figcaption></figure>
+ ${i===0?`<div class="input15"><label for="source15">x = <output id="read15" for="source15">1.3</output></label>
+ <input id="source15" aria-label="${L('Input number x','Вхідне число x')}" type="range" min="1" max="2" step="0.0003125" value="1.3">
+ <button id="tie15" type="button">${L('Midpoint','Посередині')}</button></div>`:''}
+ <figcaption class="probe-hint">${i===0?L('Move x or select the midpoint to try rounding a tie.','Змініть x або виберіть середину, щоб перевірити округлення на межі.'):L('Select a point to inspect it. Use ← → to move.','Виберіть точку на графіку. Рухайтеся клавішами ← →.')}</figcaption></figure>
  ${controls14(i)}
  <div class="explain14"><div><div class="lab-conclusion" id="conclusion" hidden></div><div class="guide14">${prose(esc(theory14[i][1][lang]))}</div></div></div>
  </div></div>`

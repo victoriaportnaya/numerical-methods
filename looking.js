@@ -479,7 +479,7 @@ function markPlotSamples(box,probe){
  const hairX=box.querySelector('.probe-x'),hairY=box.querySelector('.probe-y');
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  let cursor=0;
- const close=()=>{tip.hidden=point.hidden=hairX.hidden=hairY.hidden=true};
+ const close=()=>{tip.hidden=point.hidden=hairX.hidden=hairY.hidden=true;hairX.innerHTML=''};
  const map=()=>{
    const b=plot.getBoundingClientRect(),frame=box.getBoundingClientRect();
    return {w:b.width,h:b.height,x:b.left-frame.left,y:b.top-frame.top,frame}
@@ -492,8 +492,19 @@ function markPlotSamples(box,probe){
    hairY.style.cssText='left:'+m.x+'px;width:'+m.w+'px;top:'+top+'px';
    point.style.cssText='left:'+left+'px;top:'+top+'px;background:'+color;
    tip.textContent=(series?series+'\n':'')+value;tip.style.borderLeftColor=color;
+   const shared=probe.compare?.(index);
+   hairX.innerHTML='';
+   tip.classList.toggle('shared15',!!shared);
+   if(shared){
+    const [heading,rows]=shared;
+    tip.innerHTML='<b>'+esc(heading)+'</b>'+rows.map(([name,z,c])=>
+     `<span style="--accent:${c}">${esc(name)}<strong>${esc(z)}</strong></span>`).join('');
+    hairX.innerHTML=rows.filter(row=>Math.abs(row[3]-v)>2).map(row=>`<i style="top:${row[3]*100/H}%;background:${row[2]}"></i>`).join('')
+   }
    tip.style.left=clamp(left-tip.offsetWidth/2,4,m.frame.width-tip.offsetWidth-4)+'px';
-   tip.style.top=clamp(top>tip.offsetHeight+16?top-tip.offsetHeight-13:top+13,4,m.frame.height-tip.offsetHeight-4)+'px';
+   const side=shared&&Math.max(left,m.frame.width-left)>tip.offsetWidth+23;
+   if(side)tip.style.left=(left>m.frame.width/2?left-tip.offsetWidth-15:left+15)+'px';
+   tip.style.top=clamp(side?top-tip.offsetHeight/2:top>tip.offsetHeight+16?top-tip.offsetHeight-13:top+13,4,m.frame.height-tip.offsetHeight-4)+'px';
  };
  function seek(ev){
    const m=map();if(!m.w||!m.h)return;

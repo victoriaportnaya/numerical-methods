@@ -234,6 +234,7 @@ function partContent12(i,id){
 function mountPart12(i,id){
  setupLesson(i);wireTabs12(i);
  switch(id){
+  case 'theory':case 'further':case 'example':dispose=mountTerms15(i,id);break;
   case 'overview':bindOpening();break;
   case 'algorithm':wireAlgorithm(i);wireSteps12(i);break;
   case 'proof':dispose=runBoard(i);break;

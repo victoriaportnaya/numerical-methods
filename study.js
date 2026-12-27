@@ -14,6 +14,16 @@ function attachPlot(i){
   let timer=null,first14=true;
   if(!Number.isFinite(+s.value)||+s.value<a[4]||+s.value>a[5])s.value=a[7];
   const hidden14=new Set();
+  const source=i===0?$('#source15'):null;
+  if(source){
+    source.value=1.3;
+    source.oninput=()=>{stop();update()};
+    $('#tie15').onclick=()=>{
+      stop();
+      const h=2**(1-(+s.value)),left=Math.min(2-h,1+Math.floor((+source.value-1)/h)*h);
+      source.value=left+h/2;update()
+    }
+  }
   const keys=$('#key');
   keys.onclick=e=>{
    const button=e.target.closest('[data-series14]');if(!button)return;
@@ -25,9 +35,11 @@ function attachPlot(i){
    keys.querySelector('[data-series14="'+k+'"]')?.focus({preventScroll:true})
   };
   const presets=Array.from(document.querySelectorAll('[data-lab-value]'));
-  presets.forEach(b=>b.onclick=()=>{s.value=b.dataset.labValue;s.oninput()});
+  presets.forEach(b=>b.onclick=()=>{if(source)source.value=1.3;s.value=b.dataset.labValue;s.oninput()});
   function update(){
-    const v=+s.value,ds=compute(i,v);$('#value').textContent=fmt(v);
+    const v=+s.value,x=source?Number((+source.value).toFixed(7)):1.3,ds=compute(i,v,x);
+    if(source)$('#read15').textContent=String(x);
+    $('#value').textContent=fmt(v);
     const size=box.closest?.('.wide-view')?box.clientWidth/2:box.clientWidth;
     const anim=first14&&size>0;
     if(anim){box.setAttribute('data-first14','');first14=false}else box.removeAttribute?.('data-first14');
@@ -38,10 +50,18 @@ function attachPlot(i){
     if(keys._legend14!==list){keys.innerHTML=list;keys._legend14=list}
     $('#metrics').innerHTML=ds.stats.map(([k,v])=>`<span><span>${formatIndices(k)}</span><strong>${metricValue(v)}</strong></span>`).join('');
     $('#minus').disabled=v<=a[4];$('#plus').disabled=v>=a[5];
-    const index=contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9);
+    const index=x===1.3?contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9):-1;
     presets.forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
     const note=$('#conclusion');note.hidden=index<0;
-    if(index>=0)note.innerHTML=prose(esc(contrasts[i].words[index][lang]))
+    if(index>=0)note.innerHTML=prose(esc(contrasts[i].words[index][lang]));
+    if(source&&index===-1){
+      const [[,h],[,fl],[,err]]=ds.stats;
+      const tie=err===h/2;
+      const explanation=err===0?L('x is a grid point. Rounding leaves it unchanged.','Число x лежить на сітці. Округлення його не змінює.'):
+       tie?L('Both neighbors are equally close. The last bit of '+fl+' is 0, so the even rule selects it.','Обидва сусіди однаково близькі. Останній біт числа '+fl+' дорівнює 0, тому правило округлення до парного вибирає його.'):
+       L('The nearest grid point is '+fl+'. The amber segment is shorter than half a step.','Найближчий вузол сітки дорівнює '+fl+'. Жовтий відрізок коротший за половину кроку.');
+      note.hidden=false;note.textContent=explanation
+    }
   }
   function refreshButton(){
     const name=timer===null?L('Play','Відтворити'):L('Pause','Пауза');
@@ -64,7 +84,7 @@ function attachPlot(i){
     timer=setInterval(()=>{step(1);if(+s.value>=a[5])stop()},Math.max(55,Math.min(970,8500*a[6]/(a[5]-a[4]))));
     refreshButton()
   };
-  $('#restore').onclick=()=>{s.value=a[7];s.oninput()};
+  $('#restore').onclick=()=>{if(source)source.value=1.3;s.value=a[7];s.oninput()};
   if(i===4){const run=()=>{if($('#basins').open)fractal($('#fractal'),+$('#degree').value)};$('#basins').ontoggle=run;$('#degree').onchange=run}
   update();refreshButton();let lastWidth=box.clientWidth;
   const ro=new ResizeObserver(()=>{if(box.clientWidth!==lastWidth){lastWidth=box.clientWidth;update()}});ro.observe(box);

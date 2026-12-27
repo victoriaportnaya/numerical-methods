@@ -28,7 +28,11 @@ const palette=['#143ee5','#bd3e00','#00715d','#8225bb'],seq=(n,fn)=>Array.from({
 curve=(a,b,f,n=180)=>seq(n+1,i=>{const x=a+(b-a)*i/n;return [x,f(x)]}),
 fmt=x=>typeof x!=='number'?x:x!==0&&(Math.abs(x)<.0001||Math.abs(x)>=1e6)?x.toExponential(3):String(+x.toPrecision(7)),
 le=x=>Math.log10(Math.max(1e-16,Math.abs(x)));
-function compute(i,v){
+function gridRound15(x,h){
+ const t=(x-1)/h,p=Math.floor(t);
+ return 1+h*(t-p===.5&&p%2===0?p:Math.round(t))
+}
+function compute(i,v,input=1.3){
   if(i>=24)return advancedGraph(i,v);
   let series=[],stats=[],line,band,heat,square=false,X='x',Y='y';
   const add=(name,pts,style='line',c=series.length%4)=>series.push({name,pts,style,c}),
@@ -36,9 +40,9 @@ function compute(i,v){
   const f=x=>x*x-2;
   switch(i){
   case 0:{
-    const h=2**(1-v),r=x=>{const t=(x-1)/h,p=Math.floor(t);return 1+h*(t-p===.5&&p%2===0?p:Math.round(t))};
+    const h=2**(1-v),r=x=>gridRound15(x,h);
     add(exact,[[1,1],[2,2]]);add(L('Rounded','Округлено'),curve(1,2,r,1024));
-    stat(['Δ',h],['fl(1.3)',r(1.3)],[err,Math.abs(r(1.3)-1.3)]);break}
+    stat(['Δ',h],['fl('+input+')',r(input)],[err,Math.abs(r(input)-input)]);break}
   case 1:{
     const ratio=k=>{let h=10**(-k),a=Math.sqrt(1+h);return (a-1)*(a+1)/h};
     add(L('Ratio','Відношення'),curve(1,18,ratio,17),'both');add(exact,[[1,1],[18,1]],'dash');line=v;X='k';Y='a / b';
@@ -146,7 +150,7 @@ function compute(i,v){
     [a,b,c].forEach((g,k)=>add([L('Explicit','Явна'),L('Implicit','Неявна'),'Crank–Nicolson'][k],seq(9,j=>[j,g**j]),'both'));
     stat(['Gₑ',a],['Gᵢ',b],['G꜀ₙ',c]);break}
   }
-  return {lesson:i,series,stats,line,band,heat,square,X,Y}
+  return {lesson:i,series,stats,line,band,heat,square,X,Y,input}
 }
 function chart(data,width=650,interactive=false){
   const {series,heat,square,band,line,X,Y,lesson:i}=data;

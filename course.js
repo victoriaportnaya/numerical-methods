@@ -67,7 +67,7 @@ For x ≠ 0 the factor is 3. The estimate is 3 × 0.02 = 0.06.
 Rearrange √(1 + h) − 1 for small h. Why is this helpful?
 Multiply by the conjugate to obtain h/(√(1 + h) + 1). Even if 1 + h rounds to 1, the numerator retains h and the denominator is close to 2.`,
 `Скільком цифрам у результаті обчислень можна довіряти?
-Для наближення a числа x абсолютна похибка дорівнює |a − x|, а відносна за x ≠ 0 дорівнює |a − x|/|x|. Похибка зрізання виникає через заміну граничного процесу скінченним числом дій, а похибка округлення — через обмежену точність. Для диференційовної f розклад Тейлора дає Δf ≈ f′(x)Δx.
+Для наближення a числа x абсолютна похибка дорівнює |a − x|, а відносна похибка за x ≠ 0 дорівнює |a − x|/|x|. Похибка зрізання виникає через заміну граничного процесу скінченним числом дій, а похибка округлення — через обмежену точність. Для диференційовної f розклад Тейлора дає Δf ≈ f′(x)Δx.
 κ = |x f′(x) / f(x)|   |   |Δf| ≲ Σᵢ |∂ᵢf| |Δxᵢ|
 Для малих збурень і ненульових x та f(x) відносне число обумовленості κ показує, у скільки разів зміниться відносна похибка в першому наближенні. Обумовленість є властивістю задачі. Зворотно стійкий алгоритм точно розв’язує близьку задачу. Віднімання близьких округлених чисел може підсилити попередні похибки. Біля нуля використовуйте абсолютний допуск.
 Оцініть вплив похибки радіуса на площу.|Нехай r = 10 ± 0,02, A = πr². Відносна невизначеність радіуса становить 0,002.|Оскільки A′ = 2πr, маємо κ = 2. Відносна похибка площі приблизно 0,004.|В абсолютних одиницях це близько 1,257. Ми відкинули доданок π(0,02)².
@@ -400,7 +400,7 @@ lesson(`Why might a computed decay grow instead?
 For y′ = f(t,y), y(t₀) = y₀, advance along the current tangent. Taylor expansion leaves a local one-step error O(h²). Under a Lipschitz condition in y and bounded second derivatives, O(1/h) steps on a fixed interval accumulate global error O(h). This is first-order convergence.
 yₙ₊₁ = yₙ + h f(tₙ,yₙ)   |   R(z) = 1 + z,   z = hλ
 For y′ = λy each step multiplies the solution by R. Decay requires |R| < 1, so for real λ < 0 use 0 < h < 2/|λ|. Stability controls error amplification. Accuracy additionally requires small truncation errors. Stiff problems can force tiny explicit steps even when the visible solution varies slowly.
-Solve y′ = −2y, y(0) = 1 with h = 0.25.|The multiplier is 1 − 2 × 0.25 = 0.5.|Two steps give y(0.5) ≈ 0.25.|The exact value is exp(−1) ≈ 0.36788. The method is stable but overestimates the decay.
+Solve y′ = −2y, y(0) = 1 with h = 0.25.|The amplification factor is 1 − 2 × 0.25 = 0.5.|Two steps give y(0.5) ≈ 0.25.|The exact value is exp(−1) ≈ 0.36788. The method is stable but overestimates the decay.
 Take one Euler step for y′ = t + y from y(0) = 2 with h = 0.1.
 Evaluate the slope at the left endpoint.
 2 + 0.1 × (0 + 2) = 2.2.
@@ -410,7 +410,7 @@ The multipliers are 0, −1 and −1.5. The first kills the numerical mode immed
 Для y′ = f(t,y), y(t₀) = y₀ рухаємося вздовж поточної дотичної. За розкладом Тейлора локальна похибка кроку має порядок O(h²). За умови Ліпшиця за y й обмеженості другої похідної на фіксованому проміжку O(1/h) кроків дають глобальну похибку O(h). Це перший порядок збіжності.
 yₙ₊₁ = yₙ + h f(tₙ,yₙ)   |   R(z) = 1 + z,   z = hλ
 Для y′ = λy кожен крок множить розв’язок на R. Згасання потребує |R| < 1, тому для дійсного λ < 0 обирайте 0 < h < 2/|λ|. Стійкість контролює підсилення похибок. Для точності потрібна ще й мала похибка зрізання. У жорстких задачах явні схеми можуть вимагати малих кроків навіть для повільних змін розв’язку.
-Розв’яжіть y′ = −2y, y(0) = 1 із h = 0,25.|Множник дорівнює 1 − 2 × 0,25 = 0,5.|Два кроки дають y(0,5) ≈ 0,25.|Точне значення exp(−1) ≈ 0,36788. Метод стійкий, проте переоцінює згасання.
+Розв’яжіть y′ = −2y, y(0) = 1 із h = 0,25.|Множник підсилення дорівнює 1 − 2 × 0,25 = 0,5.|Два кроки дають y(0,5) ≈ 0,25.|Точне значення exp(−1) ≈ 0,36788. Метод стійкий, проте переоцінює згасання.
 Виконайте крок Ейлера для y′ = t + y з y(0) = 2 та h = 0,1.
 Обчисліть нахил на лівому кінці.
 2 + 0,1 × (0 + 2) = 2,2.
