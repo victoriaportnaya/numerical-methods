@@ -134,6 +134,11 @@ function pickTopic12(i,page,id=''){
 }
 function stepLink12(i,page,index,direction){
  const list=parts12(page),part=list[index+direction];
+ if(page==='lesson'&&list[index][0]==='further'){
+  if(route()[3]==='2'&&direction===-1)return [unitLink12(i,'further'),L('Foundations','Теорія методу')];
+  if(route()[3]!=='2'&&direction===1)return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')]
+ }
+ if(page==='lesson'&&direction<0&&part?.[0]==='further')return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')];
  if(page==='lesson'&&list[index][0]==='theory'){
   const nextPage=bookAt13(i)+direction;
   if(nextPage>0&&nextPage<=6)return [bookLink13(i,nextPage),bookTitles13()[nextPage-1]];
@@ -213,7 +218,7 @@ function partContent12(i,id){
  switch(id){
   case 'overview':return lessonOpening(i);
   case 'theory':return `<section id="theory" class="part">${bookSection13(i,`<h2>${L('Theory','Теорія')}</h2><p class="theory-lead">${a[0]}</p><p>${a[1]}</p>${displayEquation(i,true)}<p>${a[3]}</p>${correction(i)}`)}</section>`;
-  case 'further':return `<section id="further" class="part"><h2>${L('Further theory','Поглиблена теорія')}</h2>${advancedTheory(i,true)}</section>`;
+  case 'further':return `<section id="further" class="part"><h2>${L('Further theory','Поглиблена теорія')}</h2>${explainer14(i)}</section>`;
   case 'proof':return blackboard(i);
   case 'algorithm':return algorithmPanel(i);
   case 'example':{
@@ -269,11 +274,11 @@ function renderStudy(page){
  if(!lab)syncDone12(i);
  mountPart12(i,id);
  save('part12.'+page+'.'+i,id);save('last',i);
- save('lastView12',{i,page,id});save('module12',Math.floor(i/3));
+ save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2'});save('module12',Math.floor(i/3));
 }
 function resume12(i){
  const item=read('lastView12',null);
- return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))
+ return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))+(item?.i===i&&item.detail?'/2':'')
 }
 function singleTopic12(i,page,content){
  const prev=i>0?linkLesson(i-1,page):'#syllabus',next=i<29?linkLesson(i+1,page):'#syllabus';

@@ -4,31 +4,38 @@ function topicPicker(i,area){
 function experiment(i){
   const a=labs[i];
   return `<section class="part" id="experiment"><h2>${L('Experiment','Експеримент')}</h2>
-  <div class="lab-intro"><p>${prose(a[lang])}</p><button type="button" class="widen" data-expand-lab>${icon('expand')}${L('Enlarge','Розгорнути')}</button></div>
-  <div id="labContent"><figure class="plot"><div class="plot-scroll"><div id="chart"></div></div><div id="key"></div>
-  <figcaption class="probe-hint">${L('Select a point to read its coordinates. Use the arrow keys to move between samples.', 'Вибери точку, щоб побачити її координати. Стрілки на клавіатурі переміщують між точками.')}</figcaption><div id="metrics" aria-live="polite"></div></figure>
-  <div class="sliders adjustable"><label for="variable">${formatIndices(a[lang+2])}</label><output id="value" for="variable"></output>
-  <div class="range-wrap"><button class="circle" id="minus" aria-label="${L('Step back','Крок назад')}">−</button>
-  <input id="variable" type="range" min="${a[4]}" max="${a[5]}" step="${a[6]}" value="${read('parameter'+i,a[7])}"><button class="circle" id="plus" aria-label="${L('Step forward','Крок уперед')}">+</button></div>
-  <div class="sweep-actions"><button id="sweep"></button><button class="circle" id="restore" aria-label="${L('Reset parameter','Відновити параметр')}" title="${L('Reset parameter','Відновити параметр')}">${icon('rotate')}</button></div></div>
-  <div class="lab-variants"><span>${L('Compare settings','Порівняти значення')}</span>${contrasts[i].v.map((n,k)=>`<button type="button" data-lab-value="${n}" aria-pressed="false">${compareLabel(i,k)}</button>`).join('')}</div>
-  <div class="lab-conclusion" id="conclusion" hidden></div></div><dialog id="labScope" aria-label="${L('Experiment','Експеримент')}"></dialog>
+  <div class="lab-intro"><p>${prose(a[lang])}</p><button type="button" class="widen" aria-label="${L('Enlarge','Розгорнути')}" data-expand-lab>${icon('expand')}${L('Enlarge','Розгорнути')}</button></div>
+  ${stage14(i)}<dialog id="labScope" aria-label="${L('Experiment','Експеримент')}"></dialog>
   ${i===4?`<details id="basins" class="reveal"><summary>${L('Explore Newton fractals','Дослідити фрактали Ньютона')}${icon('plus')}</summary><p>${L('Each pixel is a complex starting point. Hue identifies the root, darker shades mean slower convergence, and black means unresolved after 40 steps.','Кожен піксель є комплексною початковою точкою. Колір позначає корінь, темніші відтінки відповідають повільнішій збіжності, а чорний — відсутності результату за 40 кроків.')}</p><select id="degree" aria-label="${L('Polynomial','Поліном')}"><option value="3">z³ − 1</option><option value="4">z⁴ − 1</option></select><canvas width="780" height="490" id="fractal"></canvas></details>`:''}
   ${extraExperiment(i)}</section>`
 }
 function attachPlot(i){
   const s=$('#variable'),box=$('#chart'),play=$('#sweep'),a=labs[i];
-  let timer=null;
+  let timer=null,first14=true;
+  const hidden14=new Set();
+  const keys=$('#key');
+  keys.onclick=e=>{
+   const button=e.target.closest('[data-series14]');if(!button)return;
+   const k=Number(button.dataset.series14),rest=keys.querySelectorAll('[data-series14][aria-pressed="true"]');
+   if(hidden14.has(k))hidden14.delete(k);
+   else if(rest.length>1)hidden14.add(k);
+   else hidden14.clear();
+   update();
+   keys.querySelector('[data-series14="'+k+'"]')?.focus({preventScroll:true})
+  };
   const presets=Array.from(document.querySelectorAll('[data-lab-value]'));
   presets.forEach(b=>b.onclick=()=>{s.value=b.dataset.labValue;s.oninput()});
   function update(){
     const v=+s.value,ds=compute(i,v);$('#value').textContent=fmt(v);
-    box.innerHTML=chart(ds,box.closest?.('.wide-view')?box.clientWidth/2:box.clientWidth,true)+plotHandles();
+    const size=box.closest?.('.wide-view')?box.clientWidth/2:box.clientWidth;
+    const anim=first14&&size>0;
+    if(anim){box.setAttribute('data-first14','');first14=false}else box.removeAttribute?.('data-first14');
+    box.innerHTML=graph14(ds,size,hidden14)+plotHandles();
     markPlotSamples(box,ds.probe);
-    const legend=ds.series.filter(x=>x.name);
-    if(i===16)legend.push({name:L('Trapezoids','Трапеції'),c:1,style:'fill'});
-    $('#key').innerHTML=legend.map(x=>`<span><i class="key-${x.style}" style="color:${palette[x.c]}"></i><b>${formatIndices(x.name)}</b></span>`).join('');
-    $('#metrics').innerHTML=ds.stats.map(([k,v])=>`<span>${formatIndices(k)}<strong>${metricValue(v)}</strong></span>`).join('');
+    s.style.setProperty?.('--at',100*(v-a[4])/(a[5]-a[4])+'%');
+    const list=keys14(i,ds,hidden14);
+    if(keys._legend14!==list){keys.innerHTML=list;keys._legend14=list}
+    $('#metrics').innerHTML=ds.stats.map(([k,v])=>`<span><span>${formatIndices(k)}</span><strong>${metricValue(v)}</strong></span>`).join('');
     $('#minus').disabled=v<=a[4];$('#plus').disabled=v>=a[5];
     const index=contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9);
     presets.forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
