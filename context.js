@@ -112,7 +112,11 @@ function termDialog15(recent,trigger){
  const current=[...recent].map(n=>terms15[n]);
  function list(){
   const q=norm15(search.value).trim();
-  const hits=(here?current:all).filter(t=>!q||q.split(/\s+/).every(k=>t.index.includes(k)||t.rx.some(rx=>{rx.lastIndex=0;return rx.test(k)})));
+  const pieces=q.split(/\s+/);
+  const hits=(here?current:all).filter(t=>!q||pieces.every(k=>t.index.includes(k))||t.rx.some(rx=>{
+   rx.lastIndex=0;
+   return rx.exec(q)?.[0]===q
+  }));
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(here===(j===0))));
   out.innerHTML=hits.map(t=>`<details><summary><b>${esc(t.names[lang])}</b><small lang="${lang?'en':'uk'}">${esc(t.names[1-lang])}</small></summary><p>${esc(t.def[lang])}</p></details>`).join('')||`<p class="no-term15">${L('No match. Try the first letters of a term.','Збігів немає. Спробуйте перші літери терміна.')}</p>`;
   out.scrollTop=0

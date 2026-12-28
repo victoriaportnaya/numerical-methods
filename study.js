@@ -93,7 +93,7 @@ function attachPlot(i){
 function codePane(i){
   return `<section class="part" id="program"><h2>${L('Code example','Приклад коду')}</h2>
     <p id="instructions"></p><div class="editor">
-    <div class="row tabs"><div><button id="js">JavaScript</button><button id="mat">MATLAB</button></div>
+    <div class="row tabs"><div><button id="py">Python</button><button id="js">JavaScript</button><button id="mat">MATLAB</button></div>
     <button id="copy">${L('Copy','Копіювати')}</button></div>
     <textarea id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off" aria-label="${L('Code editor','Редактор коду')}"></textarea>
     <div class="row commands"><button class="plain" id="resetcode">${icon('rotate')}${L('Reset code','Відновити код')}</button>
@@ -141,15 +141,17 @@ function attachEditor(i){
   const input=$('#code'),run=$('#run'),output=$('#out'),copy=$('#copy');let stop=()=>{},delay;
   const key=()=>mode+'-text-'+i;
   const silent=()=>L('Run the example to see the result.','Запустіть приклад, щоб побачити результат.');
-  const text=()=>programs[i][mode==='js'?0:1];
+  const text=()=>mode==='py'?python16[i]:programs[i][mode==='js'?0:1];
   function populate(){
-    stop();run.disabled=false;const js=mode==='js';run.hidden=$('#console').hidden=!js;
-    $('#js').setAttribute('aria-pressed',js);$('#mat').setAttribute('aria-pressed',!js);
+    stop();run.disabled=false;const js=mode==='js',py=mode==='py';run.hidden=$('#console').hidden=mode==='mat';
+    $('#py').setAttribute('aria-pressed',py);
+    $('#js').setAttribute('aria-pressed',js);$('#mat').setAttribute('aria-pressed',mode==='mat');
     input.value=read(key(),text());input.rows=Math.min(12,Math.max(6,input.value.split('\n').length));
-    input.setAttribute('aria-label',L('Code editor','Редактор коду')+' · '+(js?'JavaScript':'MATLAB'));
-    $('#instructions').textContent=js?L('Edit the example and run it here. Use console.log to display values. Ctrl or ⌘ + Enter runs the code.','Змінюйте код і запускайте тут. Виводьте значення через console.log. Для запуску натисніть Ctrl або ⌘ + Enter.'):L('Copy this script into MATLAB or MATLAB Online to run it. The JavaScript tab runs directly here.','Скопіюйте цей скрипт у MATLAB або MATLAB Online для запуску. На вкладці JavaScript код працює тут.');
+    input.setAttribute('aria-label',L('Code editor','Редактор коду')+' · '+(py?'Python':js?'JavaScript':'MATLAB'));
+    $('#instructions').textContent=py?L('Python runs here with the standard library. The first run loads about 14 MB. Press Ctrl or ⌘ + Enter to run.','Python працює у браузері зі стандартною бібліотекою. Перший запуск завантажить близько 14 МБ. Натисніть Ctrl або ⌘ + Enter для запуску.'):js?L('Edit the example and run it here. Use console.log to display values. Ctrl or ⌘ + Enter runs the code.','Змінюйте код і запускайте тут. Виводьте значення через console.log. Для запуску натисніть Ctrl або ⌘ + Enter.'):L('Copy this script into MATLAB or MATLAB Online to run it. The JavaScript tab runs directly here.','Скопіюйте цей скрипт у MATLAB або MATLAB Online для запуску. На вкладці JavaScript код працює тут.');
     output.className='';output.textContent=silent()
   }
+  $('#py').onclick=()=>{mode='py';populate()};
   $('#js').onclick=()=>{mode='js';populate()};$('#mat').onclick=()=>{mode='mat';populate()};
   input.oninput=()=>{save(key(),input.value);output.textContent=silent();output.className=''};
   $('#resetcode').onclick=()=>{if(input.value===text()||confirm(L('Replace your edits with the original example?','Замінити ваші зміни початковим прикладом?'))){save(key(),text());populate()}};
@@ -157,10 +159,10 @@ function attachEditor(i){
     let ok=false;try{await navigator.clipboard.writeText(input.value);ok=true}catch{input.focus();input.select();try{ok=document.execCommand('copy')}catch{}}
     copy.textContent=ok?L('Copied','Скопійовано'):L('Use Ctrl / ⌘ + C','Натисніть Ctrl / ⌘ + C');clearTimeout(delay);delay=setTimeout(()=>copy.textContent=L('Copy','Копіювати'),2000)
   };
-  run.onclick=()=>{stop();run.disabled=true;output.textContent=L('Running…','Виконання…');
-    stop=execute(input.value,(s,failed)=>{run.disabled=false;output.className=failed?'bad':'';output.textContent=s||L('Finished without output.','Завершено без виводу.')})
+  run.onclick=()=>{stop();run.disabled=true;output.textContent=mode==='py'&&!pythonFiles16?L('Loading Python…','Завантажуємо Python…'):L('Running…','Виконання…');
+    stop=(mode==='py'?runPython16:execute)(input.value,(s,failed)=>{run.disabled=false;output.className=failed?'bad':'';output.textContent=s||L('Finished without output.','Завершено без виводу.')})
   };
-  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&mode==='js'){e.preventDefault();run.click()}};
+  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&mode!=='mat'){e.preventDefault();run.click()}};
   populate();return ()=>{stop();clearTimeout(delay)}
 }
 function answerValue(s){
