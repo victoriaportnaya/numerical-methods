@@ -22,6 +22,7 @@ function go(route){w.history.replaceState(null,'','#'+route);run('render()')}
 const click=s=>{assert(q(s),s);q(s).click();assert.deepEqual(errors,[])};
 
 for(const language of [1,0]){
+ w.localStorage.clear();
  run('lang='+language);
  for(let lesson=1;lesson<=30;lesson++){
   const route='lesson/'+lesson+'/';
@@ -51,7 +52,7 @@ for(const language of [1,0]){
   click('.pin23');assert(!q('.ref23'));
   view(3);assert(q('.guide23 p'));assert(q('.guide23 [data-return16]'));
   view(1);assert(q('#chart svg'));click('#restore');
-  for(const r of ['theory/1','further/1','example']){
+  for(const r of ['theory/1','further/1','further/3','example']){
    go(route+r);
    const buttons=all('.reading .switch23 button');
    assert(buttons.length>2,route+r);
@@ -60,6 +61,19 @@ for(const language of [1,0]){
    assert(!q('.reading .hidden23'),route+r);
    if(q('.open-lex15')){click('.open-lex15');q('dialog[open]')?.close()}
   }
+  go(route+'further/2');
+  click('.work16 .switch23 button:nth-child(2)');assert.equal(q('#studio16').dataset.pair23,'1');
+  click('[data-step16="2"]');assert(!q('[data-der16="2"]').hidden);
+  click('.work16 .switch23 button:first-child');assert(q('.drawing16 svg'));
+  go(route+'studio/book');
+  assert.equal(all('.cell20:not(.hidden23)').length,1);
+  const code=q('.cell20 textarea').value;
+  click('[data-later23]');assert.equal(q('[data-cell23]').value,'1');
+  click('[data-earlier23]');assert.equal(q('.cell20 textarea').value,code);
+  click('[data-list23]');assert(!q('.cell20.hidden23'));
+  click('[data-extra]');assert.equal(all('.cell20').length,4);
+  click('[data-list23]');click('[data-extra]');assert.equal(q('[data-cell23]').value,'4');
+  click('.cell20:last-child [data-op20="2"]');assert.equal(q('[data-cell23]').value,'3');
   go(route+'algorithm');
   const tick=q('[data-tick]');if(tick){tick.click();assert(tick.checked);tick.click()}
   click('[data-next12]');assert.deepEqual(errors,[])

@@ -47,6 +47,16 @@ function mountLesson23(i,id){
    [L('Idea','Ідея'),L('Formula','Формула'),L('Check','Перевірка')])
  }
  if(id==='further'){
+  const notes=Array.from(document.querySelectorAll('#further .notes16 section'));
+  if(notes.length===3)deck23(notes[0],notes.map(n=>[n]),[L('Conditions','Умови'),L('Limits','Межі'),L('Practice','Практика')]);
+  const studio=$('#studio16');
+  if(studio){
+   const bar=switch23([L('Graph','Графік'),L('Derivation','Виведення'),L('Both','Разом')],L('Graph and formula','Графік і формула'),at=>{
+    studio.dataset.pair23=at;
+    if(at===1&&studio.querySelector('[data-sweep16]')?.getAttribute('aria-label')===L('Pause','Пауза'))studio.querySelector('[data-sweep16]').click()
+   });
+   studio.querySelector('h3').after(bar)
+  }
   const body=$('#further .depth-body');
   if(!body)return;
   const list=Array.from(body.children),why=list.findIndex(e=>e.matches('h4')),ex=list.findIndex(e=>e.matches('.depth-case'));
@@ -84,7 +94,7 @@ function sweep23(i,x,state){
 
 function drawTrend23(target,rows,active,ref,col,log){
  const W=Math.max(242,target.clientWidth||480),H=Math.round(Math.min(320,Math.max(205,W*.49)));
- const left=70,right=W-20,top=18,bottom=H-32;
+ const left=72,right=W-21,top=18,bottom=H-32;
  const min=rows[0].t,max=rows[rows.length-1].t;
  const val=row=>row.stats[col]?.[1];
  const data=rows.filter(row=>row.t!==active.t&&row.t!==ref?.t);
@@ -95,14 +105,24 @@ function drawTrend23(target,rows,active,ref,col,log){
  const values=data.map(val).filter(Number.isFinite).map(f);
  let lo=values.length?Math.min(...values):0,hi=values.length?Math.max(...values):1;
  const pad=lo===hi?Math.max(.01,Math.abs(lo)*.05):(hi-lo)*.055;
+ const nonnegative=!log&&lo>=0,nonpositive=!log&&hi<=0;
  lo-=pad;hi+=pad;
+ if(nonnegative&&!nonpositive)lo=Math.max(0,lo);
+ if(nonpositive&&!nonnegative)hi=Math.min(0,hi);
  const y=v=>bottom-(bottom-top)*(f(v)-lo)/(hi-lo);
  const line=(x1,y1,x2,y2,stroke,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" ${dash}/>`;
  const label=(x,y,value,anchor)=>`<text x="${x}" y="${y}" fill="#cbdbf8" text-anchor="${anchor}" font-size="12">${value}</text>`;
  let grid='',curve='',dots='',join=false;
- for(let j=0;j<=4;j++){
-  const py=bottom-(bottom-top)*j/4;
-  grid+=line(left,py,right,py,'#c3deff30')+label(left-9,py+4,tick23(inv(lo+(hi-lo)*j/4)),'end')
+ // Prefer readable multiples on the y axis. Log ticks are spaced in decades.
+ const raw=(hi-lo)/4,unit=10**Math.floor(Math.log10(raw));
+ const interval=[1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n>=raw/unit)||10;
+ const stride=unit*interval;
+ const first=Math.ceil(lo/stride);
+ for(let j=0;j<=5;j++){
+  const z=(first+j)*stride;if(z>hi+stride*1e-9)break;
+  const py=bottom-(bottom-top)*(z-lo)/(hi-lo);
+  const text=tick23(inv(z));
+  grid+=line(left,py,right,py,'#c3deff30')+label(left-8,py+4,text.length>8?inv(z).toExponential(1):text,'end')
  }
  const nt=W<425?2:4;
  for(let j=0;j<=nt;j++){
@@ -138,7 +158,7 @@ function mountLab23(i,slider,state,stop,update){
   <select aria-label="${L('Quantity on the vertical axis','Величина на вертикальній осі')}"></select>
   <output></output><button type="button" aria-label="${L('Logarithmic scale','Логарифмічна шкала')}" title="${L('Logarithmic scale','Логарифмічна шкала')}" aria-pressed="false">log</button></div>
   <div class="graph23" tabindex="0" role="slider" aria-label="${esc(labs[i][lang+2])}" aria-valuemin="${slider.min}" aria-valuemax="${slider.max}"></div>
-  <div class="hint23"><b>${esc(labs[i][lang+2])}</b> · ${L('Drag the point or use ← →','Перетягуйте точку або натискайте ← →')}</div>`;
+  <div class="hint23"><b>${esc(labs[i][lang+2])}</b> · <span>${L('Drag or use ← →','Тягніть точку або ← →')}</span></div>`;
  stage.querySelector('.plot-scroll').after(trend);
  const graph=trend.querySelector('.graph23'),pick=trend.querySelector('select'),out=trend.querySelector('output'),logs=trend.querySelector('button');
  const controls=host.querySelector('.panel14');

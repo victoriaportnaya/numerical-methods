@@ -159,3 +159,47 @@
 }
 .study.lesson-room #example ol>li[value]:before{content:attr(value)}
 #labScope:has(#labContent:not([data-mode23="0"])) [data-zoom-frame]{display:none}
+
+/* Small screens can keep a graph or its derivation in view. */
+.study .studio16 .work16>.switch23{display:none}
+.study #further .notes16>.switch23{margin:12px 0 0}
+.study #further .notes16 section{padding-block:8px}
+.study #labContent .measure23 select,.study .cellsNav23 select{appearance:auto;-webkit-appearance:menulist}
+.study #labContent .measure23 select{max-width:65%;outline-offset:2px;color-scheme:dark}
+.study .trend23 .hint23{font-size:.79rem;text-wrap:balance}
+.study .trend23 .hint23 span{white-space:nowrap}
+@media screen{
+ .study.book12 #further .studyTabs16{margin-bottom:10px}
+ .study.book12 #further .studyTabs16 a{padding-block:8px}
+ .study.book12 .atelier18>.heading18:has(>h2:only-child){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;border:none}
+ .study.book12 .notebook20 .taskHelp23{font:475 .9rem/1.4 var(--sans);color:var(--copy);padding:0;margin:0}
+ .study.book12 .notebook20 .taskHelp23 summary{font:550 .88rem/1.4 var(--sans);color:var(--link);cursor:pointer}
+ .study.book12 .notebook20 .cellsNav23{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px;max-width:720px;background:var(--panel);border-radius:13px;padding:4px;position:sticky;top:calc(var(--hubbar) + 67px);z-index:2;scroll-margin-top:calc(var(--hubbar) + 70px)}
+ .study.book12 .notebook20 .cellsNav23 :is(button,select){min-height:37px;min-width:0;padding:6px 10px;background:var(--sheet);border:1px solid var(--edge);color:var(--strong);font:560 .89rem/1.28 var(--sans);border-radius:10px;cursor:pointer;text-overflow:ellipsis;width:100%}
+ .study.book12 .notebook20 .cellsNav23 button{color:var(--link);min-width:38px}
+ .study.book12 .notebook20 .cellsNav23 button[aria-pressed=true]{background:var(--nav12,#2355cf);color:white}
+ .study.book12 .notebook20 .cellsNav23 button:disabled{opacity:.45;cursor:default}
+ .study.book12 .notebook20 .cellsNav23 :is(button,select):enabled:hover{border-color:var(--link)}
+ .study.book12 .notebook20 .cell20{margin-top:7px}
+ .study.book12 .notebook20 .task20,.study.book12 .notebook20 .fileLine20{margin:5px 0}
+ @container studyspace (min-width:835px){
+  .study.lesson-room.book12 .reading>article>#proof.part{grid-template-rows:auto auto auto auto 1fr}
+  .study.book12 #proof .step-arrows{align-self:start;margin-top:6px}
+ }
+ @container studyspace (max-width:810px){
+  .study #further .studio16 .work16>.switch23{display:flex;grid-row:2;margin:0}
+  .study #further .studio16 .homeFig16{grid-row:4}
+  .study #further .studio16 .stageTabs16{grid-row:3}
+  .study #further .studio16[data-pair23="0"] :is(.der16,.move16),
+  .study #further .studio16[data-pair23="1"] .homeFig16{display:none}
+  .study #further .studio16{gap:8px;grid-template-columns:minmax(0,1fr)}
+  .study #further .studio16 .stageTabs16 button{min-height:35px;padding-block:5px}
+  .study #further .studio16 .work16 h3{margin:0;font-size:1.03rem}
+  .study.book12 #further .has-lex15,.study.book12 #example .has-lex15{flex-wrap:nowrap;font-size:1rem;gap:5px;margin-bottom:7px}
+  .study.book12 :is(#further,#example) .has-lex15 .lesson-symbol{display:none}
+  .study.book12 .notebook20 .switch20 .tabs18{margin:0}
+  .study.book12 .notebook20 .cellsNav23{gap:3px}
+  .study.book12 .notebook20 .cellsNav23 :is(button,select){padding-inline:6px}
+ }
+}
+@media print{.cellsNav23{display:none}}

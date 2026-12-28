@@ -299,7 +299,27 @@ function notebook18(root,i,project=-1){
  const key=()=>['cells18.','solution20.','import20.'][mode20]+identity;
  const start=route()[4],redraws=new Map();
  let mode20=!p&&start==='exercise'?1:!p&&start==='import'&&read('import20.'+identity,null)?2:0,stop=null,session=null,current=-1,busy=false,runs=0,freshThrough=-1,loadedThrough=-1;
- let list,status,grades,undo=null;
+ let list,status,grades,undo=null,visibleCell=0;
+ function focusCell(index,align=false){
+  const picker=one('[data-cell23]'),cells=all('.cell20');
+  visibleCell=Math.min(cells.length-1,Math.max(-1,index));
+  cells.forEach((el,j)=>el.classList.toggle('hidden23',visibleCell!==-1&&visibleCell!==j));
+  picker.value=String(visibleCell);
+  one('[data-earlier23]').disabled=visibleCell<=0;
+  one('[data-later23]').disabled=visibleCell>=cells.length-1;
+  one('[data-list23]').setAttribute('aria-pressed',String(visibleCell===-1));
+  if(align)one('.cellsNav23').scrollIntoView({block:'start'})
+ }
+ function cellMenu(){
+  const picker=one('[data-cell23]');
+  picker.replaceChildren(new Option(L('All cells','Усі комірки'),'-1'));
+  all('.cellHead20 b').forEach((b,k)=>picker.add(new Option(b.textContent,k)));
+  picker.onchange=()=>focusCell(+picker.value,true);
+  one('[data-earlier23]').onclick=()=>focusCell(visibleCell-1,true);
+  one('[data-later23]').onclick=()=>focusCell(visibleCell+1,true);
+  one('[data-list23]').onclick=()=>focusCell(visibleCell===-1?0:-1,true);
+  focusCell(visibleCell)
+ }
  const bases=()=>mode20===2?read('original20.'+identity,['']):cells18(i,project,mode20===1);
  const valid=a=>Array.isArray(a)&&a.length&&a.length<=32&&a.every(s=>typeof s==='string');
  const remember=()=>{
@@ -358,7 +378,7 @@ function notebook18(root,i,project=-1){
    undo=a.slice();
    if(j===2){a.splice(index,1);if(!a.length)a.push('')}
    else [a[index],a[to]]=[a[to],a[index]];
-   replace(a);remember();all('textarea')[Math.min(a.length-1,to)].focus({preventScroll:true})
+   replace(a);remember();if(visibleCell!==-1)focusCell(to);all('textarea')[Math.min(a.length-1,to)].focus({preventScroll:true})
   })
  }
  function updateOps(){
@@ -366,14 +386,14 @@ function notebook18(root,i,project=-1){
    el.querySelector('[data-op20="0"]').hidden=j===0;
    el.querySelector('[data-op20="1"]').hidden=j===list.children.length-1
   });
-  one('[data-undo20]').hidden=!undo
+  one('[data-undo20]').hidden=!undo;cellMenu()
  }
  function replace(codes){
   dispose();list.replaceChildren();grades.replaceChildren();codes.forEach(add);updateOps();info('')
  }
  function append(s){
   if(values().length>=32){info(L('Limit of 32 cells reached.','Досягнуто межі у 32 комірки.'));return}
-  add(s);updateOps();remember();one('.cells18').lastElementChild.querySelector('textarea').focus()
+  add(s);updateOps();if(visibleCell!==-1)focusCell(list.children.length-1);remember();one('.cells18').lastElementChild.querySelector('textarea').focus()
  }
  function execute(last,kind='cell'){
   if(busy)return;
@@ -399,7 +419,11 @@ function notebook18(root,i,project=-1){
    if(plot){
     const jump=document.createElement('button');
     jump.textContent=L('View comparison plot ↓','До графіка порівняння ↓');
-    jump.onclick=()=>one('.result18 .board18')?.scrollIntoView({block:'center'});
+    jump.onclick=()=>{
+     const board=one('.result18 .board18');if(!board)return;
+     if(visibleCell!==-1)focusCell(boxes.indexOf(board.closest('.cell20')));
+     board.scrollIntoView({block:'center'})
+    };
     grades.querySelector('.grade20').append(jump)
    }
    if(failedCell){
@@ -427,6 +451,7 @@ function notebook18(root,i,project=-1){
    el.classList.remove('running20');el.querySelector('output').textContent=bad?'!':'['+(++runs)+']';
    output20(out,text,bad,redraws,!p&&mode20!==2&&codes[current]===cells18(i)[2]);
    if(bad){
+    if(visibleCell!==-1)focusCell(current);
     const note=text.includes('NotImplementedError')?L('Replace TODO in solve(n) before running.','Замініть TODO у solve(n) перед запуском.'):L('Check cell ','Перевірте комірку ')+(current+1);
     clearFrom(current+1);
     if(test&&solver>=0&&current>solver){
@@ -436,7 +461,10 @@ function notebook18(root,i,project=-1){
    }
    loadedThrough=Math.max(loadedThrough,pos);
    freshThrough=pos++;
-   if(kind==='cell'&&pos>last&&out.getBoundingClientRect().top>innerHeight-70)out.scrollIntoView({block:'nearest'});
+   if(kind==='cell'&&pos>last){
+    if(visibleCell!==-1)focusCell(current);
+    if(out.getBoundingClientRect().top>innerHeight-70)out.scrollIntoView({block:'nearest'})
+   }
    send()
   };
   if(session){session.receive=receive;send();return}
@@ -445,13 +473,13 @@ function notebook18(root,i,project=-1){
   stop=runPython16(imports18+'\n'+browserPlots18,(text)=>done(text,true),true,session)
  }
  function show(){
-  dispose();undo=null;current=-1;busy=false;
+  dispose();undo=null;current=-1;busy=false;visibleCell=0;
   const stored=read(key(),null),both=!p&&mode20!==2;
   const first=mode20===1?L('Write your own solve(n) instead of the TODO. Test it on eight inputs, then plot your results.','Замініть TODO у solve(n) власним кодом. Перевірте його на восьми значеннях і побудуйте графік.'):L('Run all cells to see two intermediate values, a comparison plot and eight tests. Change the formula and run again.','Запустіть усі комірки, щоб побачити два проміжні значення, порівняльний графік і вісім тестів. Змініть формулу й повторіть запуск.');
   const tabs=modes.map((name,j)=>(p&&j===1)||(j===2&&!read('import20.'+identity,null))?'':`<button data-tab20="${j}" aria-pressed="${j===mode20}">${name}</button>`).join('');
   root.innerHTML=`<div class="notebook20">
     <div class="switch20">${!p||tabs.includes('data-tab20="2"')?`<div class="line18 tabs18">${tabs}</div>`:''}<small data-save20>${L('Edits saved in this browser','Зміни зберігаються в браузері')}</small></div>
-    ${both?`<div class="task20"><b>${esc(prompt18(i))}</b><div>${first}</div>
+    ${both?`<div class="task20"><b>${esc(prompt18(i))}</b><details class="taskHelp23"><summary>${L('How to run','Як запустити')}</summary>${first}</details>
      ${mode20===1?`<details><summary>${L('Hints for n = 4','Підказки для n = 4')}</summary>${checkpoints19(i,4).slice(0,2).map(s=>`<p>${esc(s.q)} ${esc(s.hint)}</p>`).join('')}<a href="${base19(i,4)}">${L('Practise this calculation','Розібрати обчислення')} →</a></details>`:''}</div>`:''}
     ${mode20===2?`<div class="task20">${L('Imported code only. Check all cells before running. Only the bundled packages are available.','Імпортовано лише код. Перед запуском перевірте всі комірки. Доступні лише вбудовані пакети.')}</div>`:''}
     <div class="controls20">
@@ -468,6 +496,12 @@ function notebook18(root,i,project=-1){
      <button data-reset>↺ ${L('Reset','Відновити')}</button>
     </div>
     <div class="status18" role="status"></div><div class="checks20" aria-live="polite"></div>
+    <div class="cellsNav23">
+     <button type="button" data-earlier23 aria-label="${L('Previous cell','Попередня комірка')}">←</button>
+     <select data-cell23 aria-label="${L('Choose a cell','Вибрати комірку')}"></select>
+     <button type="button" data-later23 aria-label="${L('Next cell','Наступна комірка')}">→</button>
+     <button type="button" data-list23>${L('All','Усі')}</button>
+    </div>
     <div class="cells18"></div>
     <div class="line18"><button data-tail20>＋ ${L('Add cell','Додати комірку')}</button>${p?'':`<button data-original>＋ ${L('Add full lesson example','Додати приклад з уроку')}</button>`}</div>
     <details class="guide20"><summary>${L('Keyboard shortcuts, plots and packages','Клавіші, графіки й пакети')}</summary>
