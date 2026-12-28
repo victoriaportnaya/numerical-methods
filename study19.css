@@ -2,7 +2,7 @@
 .atelier18 .trainTop19,.atelier18 .row19,.atelier18 .response19{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .atelier18 .trainTop19{margin-bottom:12px}
 .atelier18 .trainTop19 label,.atelier18 .response19 label,.study.lesson-room .atelier18 .trainTop19 h3{margin:0}
-.atelier18 .trainTop19 select{margin-left:5px;padding:7px 9px}
+.study .atelier18 .view18 .trainTop19 select{margin-left:4px;padding:8px 29px 8px 11px;min-height:40px;border-radius:10px;font-weight:600;background-color:var(--sheet);background-image:linear-gradient(45deg,transparent 46%,var(--link) 47% 62%,transparent 63%),linear-gradient(-45deg,transparent 46%,var(--link) 47% 62%,transparent 63%);background-repeat:no-repeat;background-size:7px 7px;background-position:right 15px center,right 10px center;appearance:none}
 .atelier18 .planGrid19{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(256px,1fr);gap:clamp(18px,3cqi,40px);margin:18px 0}
 .atelier18 .row19,.atelier18 .empty19,.atelier18 .detail19{padding:14px 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:13px;margin:9px 0;overflow-wrap:anywhere}
 .atelier18 .row19>span{flex:1 1 190px}
@@ -27,7 +27,9 @@
 .atelier18 progress{display:block;width:100%;height:6px;accent-color:#4477e7;border:0;border-radius:6px;overflow:hidden;background:var(--edge);appearance:none}
 .atelier18 progress::-webkit-progress-bar{background:var(--edge)}
 .atelier18 progress::-webkit-progress-value{background:#4477e7}
-.atelier18 .pulse19>:first-child progress::-webkit-progress-bar{background:#ffffff40}
+.atelier18 .pulse19>:first-child progress{background:#183e94}
+.atelier18 .pulse19>:first-child progress::-webkit-progress-bar{background:#183e94}
+.atelier18 .pulse19>:first-child progress::-moz-progress-bar{background:white}
 .atelier18 .pulse19>:first-child progress::-webkit-progress-value{background:white}
 .atelier18 .examNav19{grid-template-columns:repeat(10,1fr);margin:14px 0}
 .atelier18 .response19{align-items:flex-end}
@@ -50,7 +52,9 @@
  .atelier18 .pulse19{grid-template-columns:1fr 1fr}
  .atelier18 .pulse19>a{grid-column:1/-1;flex-direction:row;align-items:center}
  .atelier18 .tiles19{grid-template-columns:repeat(5,1fr)}
- .atelier18 .path19{grid-template-columns:1fr;gap:4px}
+ .atelier18 .path19{grid-template-columns:1fr;gap:4px;margin:11px 0}
+ .atelier18 .trainTop19{gap:7px}
+ .atelier18 .trainTop19 label{font-size:.9rem}
  .atelier18 .path19 span{padding:7px 10px}
  .atelier18 .row19{padding:12px}
  .atelier18 .response19 button{width:100%}
