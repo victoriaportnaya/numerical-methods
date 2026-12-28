@@ -48,7 +48,7 @@ function freshDashboard(i,m,next,started,total,mod,resume,tags,go,miniLabels){
  <div class="lead11"><div class="subject11"><span>${next<0?L('Completed','Завершено'):L('Active course','Активний курс')}</span><button class="about">${nmGlyph('info')} ${L('About','Про курс')}</button></div>
  <h1>${L('Numerical Methods','Чисельні методи')}</h1>
  <div class="meta11"><span>${nmGlyph('layers')}${L('10 modules','10 модулів')}</span><span>${nmGlyph('lessons')}${L('30 lessons','30 уроків')}</span><span>${nmGlyph('steps')}${L('40 algorithms','40 алгоритмів')}</span></div>
- <div class="actions11"><a class="primary" href="${resume12(i)}">${resume}${arrowRight}</a><a href="#syllabus">${nmGlyph('syllabus')}${L('Study plan','План курсу')}</a></div></div>
+ <div class="actions11"><a class="primary" href="${resume12(i)}">${resume}${arrowRight}</a><a href="${url18(i,'plan')}">${nmGlyph('steps')}${L('My study plan','Мій план')}</a><a href="#syllabus">${nmGlyph('syllabus')}${L('Syllabus','Програма')}</a></div></div>
  <button id="showSurface" title="${surfaceLabel}" aria-label="${surfaceLabel}">${campusPlot()}<span>3D ${icon('expand')}</span></button></section>
  <div class="duo11">
  <section class="next11"><div class="subline11"><div>${nmGlyph('cap')}${next<0?L('Review','Повторення'):started?L('Continue learning','Продовжити навчання'):L('First lesson','Перший урок')} <span>${pad(i+1)} / 30</span></div>${topicPin(i)}</div>

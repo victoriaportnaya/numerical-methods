@@ -175,7 +175,11 @@ function wireTabs12(i){
   tabs.forEach((button,j)=>button.onclick=()=>{
    frames.forEach((el,k)=>el.hidden=k!==j);
    tabs.forEach((el,k)=>el.setAttribute('aria-pressed',j===k));
-   save(key+'.'+i,j)
+   save(key+'.'+i,j);
+   if(key==='tasks12'&&route()[0]==='lesson'&&route()[2]==='questions'){
+    const sub=['/solo','/apply','','/steps'][j];
+    try{history.replaceState(null,'',link16(i,'questions'+sub))}catch{}
+   }
   })
  }
 }
@@ -211,7 +215,7 @@ function stepDeck12(steps){
 }
 function questions12(i){
  const a=lessonText(i),choices=[L('1 · Calculate','1 · Обчислити'),L('2 · Apply','2 · Застосувати'),L('3 · Prove','3 · Обґрунтувати'),L('Step practice','За кроками')];
- const which=route()[3],at=which==='steps'?3:which==='solo'?0:Math.min(3,read('tasks12.'+i,0));
+ const which=route()[3],at=which==='steps'?3:which==='solo'?0:which==='apply'?1:Math.min(3,read('tasks12.'+i,0));
  const sets=[exerciseBox(i,a[5],a[6],a[7]),application(i),`<p>${a[8]}</p>${detailedSolution(i,2)}`,practice16(i)];
  return `<section class="part questions" id="questions-${i}"><h2>${L('Problems','Задачі')}</h2>
  ${subNav12('tasks12',choices,at,L('Problem type','Тип задачі'))}
@@ -283,11 +287,13 @@ function renderStudy(page){
  $('#section-picker').onchange=e=>location.hash=e.target.value;
  if(!lab)syncDone12(i);
  mountPart12(i,id);
+ if(id==='studio')save('workshop19.'+i,location.hash);
  save('part12.'+page+'.'+i,id);save('last',i);
  save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2',chapter:id==='further'&&route()[3]==='3'});save('module12',Math.floor(i/3));
 }
 function resume12(i){
  const item=read('lastView12',null);
+ if(item?.i===i&&item.page==='lesson'&&item.id==='studio'&&savedTool19(i))return savedTool19(i);
  return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))+(item?.i===i&&item.chapter?'/3':item?.i===i&&item.detail?'/2':'')
 }
 function singleTopic12(i,page,content){

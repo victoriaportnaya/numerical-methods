@@ -155,7 +155,7 @@ function wireChecks16(i){
   box.innerHTML=`<ol class="history16">${w.steps.map((s,j)=>`<li ${j===n?'aria-current="step"':''}>${j<n?'✓':j+1} · ${esc(s.key)}${j<n?' = '+val16(answers[j]):''}</li>`).join('')}</ol>`;
   if(!s){
    box.innerHTML+=`<div class="pass16"><strong>${L('All three steps are correct.','Усі три кроки правильні.')}</strong><p>${L('Correct attempts for this problem','Правильні спроби для цієї задачі')} · ${correct}/${record}</p>
-   <a href="${link16(i,'questions/solo')}">${L('Try an independent calculation','Самостійне обчислення')} →</a></div>`;
+   <a href="${url18(i,'drill')}">${L('Practise a new variant','Новий варіант')} →</a> · <a href="${link16(i,'questions/solo')}">${L('Try an independent calculation','Самостійне обчислення')} →</a></div>`;
    return
   }
   box.innerHTML+=`<div class="prompt16">${L('Calculate','Обчисліть')} <b>${esc(s.key)}</b> · ${n+1}/3</div>
@@ -173,6 +173,7 @@ function wireChecks16(i){
    const good=key==='correct',score=scores[n];res.classList.toggle('ok16',good);
    res.textContent=feedback16(key);
    if(key==='format')return;
+   if(!good||n===w.steps.length-1)attempt19(i,1,num,'guided',good,n);
    score.attempts++;score.streak=good&&!hint?score.streak+1:0;
    if(good)score.correct++;
    score.due=good?Date.now()+[.25,1,3,7,14][Math.min(4,score.streak)]*day16:Date.now();

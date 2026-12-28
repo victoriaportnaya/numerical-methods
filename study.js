@@ -215,6 +215,7 @@ function wireProblems(){
     f.onsubmit=e=>{e.preventDefault();const n=answerValue(answer.value),right=isRight(i,n);
       s.className='feedback'+(right?'':' bad');
       s.textContent=right?L('Correct. Compare your steps with the solution below.','Правильно. Звірте свої кроки з розв’язанням нижче.'):Number.isFinite(n)?L('Try again. Keep at least four significant digits or use a fraction.','Спробуйте ще раз. Залиште хоча б чотири значущі цифри або введіть дріб.'):L('Enter a finite number or a fraction such as 2/3.','Введіть скінченне число або дріб, наприклад 2/3.');
+      if(Number.isFinite(n))attempt19(i%100,i>=100?-1:0,n,'lesson',right);
       if(right&&!solved.includes(i)){solved.push(i);save('solved',solved);
        document.querySelectorAll('[data-tally]').forEach(el=>{const j=+el.dataset.tally;el.textContent=(Number(solved.includes(j))+Number(solved.includes(j+100)))+' / 2'});
        if($('#score'))$('#score').textContent=score()}

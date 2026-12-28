@@ -2,25 +2,25 @@
 const parts18=[
  ['film','Visual explanation','Візуальне пояснення'],['compare','What if…','Що, як…'],['order','Convergence','Збіжність'],['space','3D models','3D-моделі'],
  ['deep','Advanced theory','Вища теорія'],['notes','Lecture notes','Конспект'],['book','Python notebook','Блокнот Python'],['project','Projects','Проєкти'],
- ['drill','Generate a problem','Нова задача'],['cards','Flashcards','Картки'],['test','Exams','Іспити'],['map','Course map','Карта курсу']
+ ['plan','My study plan','Мій план'],['drill','Step-by-step practice','Покроковий тренажер'],['cards','Flashcards','Картки'],['test','Exams','Іспити'],['map','Course map','Карта курсу']
 ];
 const tool18=()=>parts18.find(x=>x[0]===route()[3])||parts18[0];
 const url18=(i,t='film')=>'#lesson/'+(i+1)+'/studio/'+t;
 const link18=(i,t,label)=>`<a href="${url18(i,t)}">${label||parts18.find(x=>x[0]===t)[1+lang]} ↗</a>`;
 function bar18(i,id){
- const links={overview:['film','map'],theory:['deep','notes'],further:['film','order'],proof:['film','deep'],algorithm:['drill','notes'],example:['drill'],experiment:['compare','order','space'],program:['book','project'],questions:['drill','test','cards'],casework:['project']}[id];
+ const links={overview:['plan','film','map'],theory:['deep','notes'],further:['film','order'],proof:['film','deep'],algorithm:['drill','notes'],example:['drill'],experiment:['compare','order','space'],program:['book','project'],questions:['drill','test','plan','cards'],casework:['project']}[id];
  return links?`<nav class="shortcut18">${links.map(t=>link18(i,t)).join('')}</nav>`:''
 }
 function studio18(i){
  const part=tool18();
  return `<section class="atelier18" data-page="${part[0]}">
- <div class="heading18"><h2>${part[lang+1]}</h2><label class="pick18"><span>${L('All tools','Усі інструменти')} <b aria-hidden="true">⌄</b></span><select aria-label="${L('Workshop tools','Інструменти майстерні')}" id="tools18">${parts18.map(([t,en,uk])=>`<option value="${url18(i,t)}" ${t===part[0]?'selected':''}>${L(en,uk)}</option>`).join('')}</select></label></div>
+ <div class="heading18"><h2>${part[lang+1]}</h2><div class="tools19">${part[0]!=='plan'&&part[0]!=='drill'&&part[0]!=='test'?link18(i,'plan'):''}<label class="pick18"><span>${L('All tools','Усі інструменти')} <b aria-hidden="true">⌄</b></span><select aria-label="${L('Workshop tools','Інструменти майстерні')}" id="tools18">${parts18.map(([t,en,uk])=>`<option value="${url18(i,t)}" ${t===part[0]?'selected':''}>${L(en,uk)}</option>`).join('')}</select></label></div></div>
  <div class="view18" id="content18"></div><div class="more18">${parts18.map(([t,en,uk])=>`<a ${part[0]===t?'aria-current="page"':''} href="${url18(i,t)}">${L(en,uk)}</a>`).join('')}</div></section>`
 }
 function mount18(i){
  const root=$('.view18'),k=root.parentElement.dataset.page;
  $('#tools18').onchange=e=>location.hash=e.target.value;
- const fn={film:film18,compare:mountCompare18,order:(r,n)=>mountCompare18(r,n,true),space:space18,deep:deep18,notes:notes18,book:notebook18,project:projectsView18,drill:drill18,cards:cards18,test:exam18,map:map18}[k];
+ const fn={film:film18,compare:mountCompare18,order:(r,n)=>mountCompare18(r,n,true),space:space18,deep:deep18,notes:notes18,book:notebook18,project:projectsView18,drill:trainer19,plan:plan19,cards:cards18,test:exam19,map:map18}[k];
  return fn(root,i)||(()=>{})
 }
 const frame18=(i,t)=>i===7?scene(i,t).replace('U(x,y) = (2x + y, 1.45y)     ·     L(x,y) = (x, y + 0.45x)','U(x,y)=(2x+y,1.45y) · L(x,y)=(x,y+0.45x)'):scene(i,t);

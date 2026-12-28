@@ -28,10 +28,20 @@ Use `#lesson/1/studio/film` through `#lesson/30/studio/film`. Replace `film` wit
 | `space` | Rotate the Lorenz system, loss surface or phase portrait |
 | `deep`, `notes` | Study a derivation, proof or limitation and download illustrated PDF notes |
 | `book`, `project` | Edit Python cells, export Jupyter notebooks or explore eight projects |
-| `drill`, `cards`, `test`, `map` | Generate problems, review due cards, take practice exams or trace prerequisites |
+| `plan`, `plan/errors`, `plan/history` | Choose a daily goal, review numerical mistakes and resume saved tests |
+| `drill`, `drill/4` | Try an unseen problem or reopen the variant with parameter n = 4. Each lesson has eight variants, with two intermediate calculations and a final answer |
+| `cards`, `test`, `map` | Review due cards, take practice exams or trace prerequisites |
 
 The voice track uses browser speech synthesis. PDF pages contain images rendered in the browser. The answer checker and review schedule are local study aids. Oral practice uses self-assessment.
 
 Scientific notebooks load NumPy 2.0.2, SciPy 1.14.1 and OpenBLAS 0.3.26 from the bundled Pyodide 0.27.7 distribution. The browser verifies the files against the checksums in `runtime/pyodide-lock.json`. See the licenses in the wheels and `runtime/LICENSE-openblas.txt`. Use HTTPS or localhost. Runs start with fresh state and execute through the selected cell. Exported notebooks use NumPy, SciPy and Matplotlib. Project data are synthetic.
 
 Run `node tests/workshop.cjs` and `node tests/notebooks.cjs` from the repository root. The latter executes all eight projects and checks 240 numerical answers against independent NumPy and SciPy calculations.
+
+### Мій план · My study plan
+
+[Мій план](https://victoriaportnaya.github.io/numerical-methods/#lesson/1/studio/plan) пропонує денну ціль на 1, 3 або 5 завдань. У розділі «Помилки» виберіть можливу причину, перегляньте обчислення і повторіть той самий варіант. Після правильного розв’язання запис переходить в історію. Тренажер має покроковий і самостійний режими.
+
+The study plan prioritizes unfinished exams, prerequisite errors, paused drills and scheduled reviews. Each distinct solved exercise or rated card counts once per local day. A completed exam counts as one activity. Blank responses are listed separately from incorrect answers. Error categories suggest what to check based on the numerical answer.
+
+Drafts, exercise results, review dates and the last 20 exam reports are saved in this browser's local storage only. They do not sync across devices. Clearing site data also clears progress. A report link works only where the attempt is stored.

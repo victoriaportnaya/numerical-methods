@@ -8,36 +8,23 @@ function mark18(ex,v){
  L('Your answer is '+(v>ex.value?'too large.':'too small.'),'Ваша відповідь '+(v>ex.value?'завелика.':'замала.'));
  return [false,msg]
 }
-const field18=()=>`<label>${L('Your answer','Ваша відповідь')}<input type="text" name="solution" autocomplete="off" placeholder="0.125, 1/8, 1e-4"></label>`;
-const worked18=ex=>`<p>${esc(ex.hint)}</p><div class="tex18">${math16(ex.tex)}</div><p>≈ ${val16(ex.value)}</p>`;
-function drill18(root,i){
- let n=random18();
- function show(){
-  const ex=exercise18(i,n);
-  root.innerHTML=`<div class="read18"><small>${L('Variant','Варіант')} ${n-1} / 8 · ±0.1%</small><h3>${esc(ex.q)}</h3><form>${field18()}<div class="line18"><button class="primary18">${L('Check','Перевірити')}</button><button type="button" data-new>↻ ${L('Another problem','Інша задача')}</button></div></form><div class="status18" role="status"></div>
-  <details><summary>${L('Hint','Підказка')}</summary><p>${esc(ex.hint)}</p></details>
-  <details><summary>${L('Solution','Розв’язання')}</summary>${worked18(ex)}${link18(i,'book')}</details></div>`;
-  root.querySelector('form').onsubmit=e=>{e.preventDefault();const v=answerValue(root.querySelector('input').value),[ok,s]=mark18(ex,v);root.querySelector('[role=status]').textContent=(ok?'✓ ':'')+s;
-   if(Number.isFinite(v)){save('drill18.'+i+'.'+n,ok);if(!ok)save('review18.'+i,{due:0,gap:0})}
-  };
-  root.querySelector('[data-new]').onclick=()=>{n=2+((n-2+1+Math.floor(Math.random()*7))%8);show()}
- }show()
-}
+const field18=()=>`<label>${L('Your answer','Ваша відповідь')}<input type="text" name="solution" maxlength="64" autocomplete="off" placeholder="0.125, 1/8, 1e-4"></label>`;
 function cards18(root,i){
  const due=j=>read('review18.'+j,{due:0,gap:0});
  let id=i;
  function show(){
-  const c=walks16[id],a=due(id),step=c.steps[(a.turn||0)%3],all=titles.map((_,j)=>j).filter(j=>due(j).due<=Date.now());
+  const c=walks16[id],a=due(id),step=c.steps[(a.turn||0)%3],all=titles.map((_,j)=>j).filter(j=>read("review18."+j,null)&&due(j).due<=Date.now());
   root.innerHTML=`<div class="read18"><div class="line18"><small>${L('Due now','Час повторити')} · ${all.length} / 30</small><button data-next>${L('Next card','Далі')} →</button></div>
   <a href="#lesson/${id+1}/theory/1">${pad(id+1)} · ${titles[id][lang]}</a><p>${esc(c.question[lang])}</p><h3>${esc(step.cue[lang])}</h3>
   <details><summary>${L('Reveal and rate recall','Відповідь та самооцінка')}</summary><div class="tex18">${math16(step.tex)}</div><p>${esc(step.hint[lang])}</p><div class="line18">${[L('Again · 10 min','Ще раз · 10 хв'),L('Hard · 1 day','Складно · 1 день'),L('Got it','Пам’ятаю')].map((s,j)=>`<button data-grade="${j}">${s}</button>`).join('')}</div></details>
-  <small>${L('Next review','Наступне повторення')} · ${a.due>Date.now()?new Date(a.due).toLocaleString(lang?'uk-UA':'en-GB'):L('now','зараз')}</small></div>`;
+  <small>${L('Next review','Наступне повторення')} · ${a.due>Date.now()?new Date(a.due).toLocaleString(lang?'uk-UA':'en-GB'):L('now','зараз')}</small>${link18(i,'plan')}</div>`;
   root.querySelector('[data-next]').onclick=()=>{id=(id+1)%30;show()};
   for(let b of root.querySelectorAll('[data-grade]'))b.onclick=()=>{
    const level=+b.dataset.grade,gap=[0,1,Math.min(90,Math.max(3,2*(a.gap||0)))][level];
+   credit19('card.'+id);
    save('review18.'+id,{due:Date.now()+(gap?gap*86400000:600000),gap,turn:(a.turn||0)+(level===2?1:0)});
    const next=all.find(j=>j!==id);
-   if(next===undefined){root.innerHTML=`<p>${L('All due cards reviewed.','Усі заплановані картки повторено.')}</p>${link18(i,'map')}`;return}
+   if(next===undefined){root.innerHTML=`<p>${L('All due cards reviewed.','Усі заплановані картки повторено.')}</p>${link18(i,'plan')} ${link18(i,'map')}`;return}
    id=next;show()
   }
  }show()
@@ -53,31 +40,92 @@ function map18(root,i){
   root.querySelector('select').onchange=e=>show(+e.target.value);root.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>show(+b.dataset.card))
  }show(i)
 }
-function exam18(root,i){
- const modes=[['Diagnostic','Діагностика'],['Midterm','Проміжний іспит'],['Final','Підсумковий іспит'],['Oral exam','Усний іспит']];
- let mode=0,k=0,qs,answers;
- const begin=m=>{
-  mode=m;k=0;
-  const ids=[Array.from({length:10},(_,j)=>3*j+Math.floor(Math.random()*3)),Array.from({length:15},(_,j)=>j),Array.from({length:30},(_,j)=>j),Array.from({length:30},(_,j)=>(i+j)%30)][m];
-  qs=ids.map(id=>({...exercise18(id,random18()),id}));answers=ids.map(()=>null);show()
- };
+
+// A draft belongs to an exam mode, regardless of which lesson opens it.
+function exam19(root,i){
+ const one=sel=>root.querySelector(sel);
+ let mode=0,state;
+ function begin(m){
+  mode=m;
+  state=activeExam19(mode);
+  if(!state){
+   const ids=Array.from({length:[10,15,30,30][m]},(_,j)=>m===0?3*j+Math.floor(Math.random()*3):m===3?(i+j)%30:j);
+   state={items:ids.map(j=>[j,random18()]),answers:ids.map(()=>''),k:0};
+  }
+  remember19(i,'test',String(mode));show()
+ }
+ function persist(){state.at=Date.now();save('exam19.'+mode,state)}
  function show(){
-  const ex=qs[k],n=ex.id,oral=mode===3,a=argumentsByTopic[n],b=analysis16[n];
-  const selected=modes.map((label,j)=>`<button data-mode="${j}" aria-pressed="${mode===j}">${label[lang]}</button>`).join('');
-  root.innerHTML=`<div class="line18 tabs18">${selected}</div><div class="read18"><small>${k+1} / ${qs.length} · ${titles[n][lang]} · ${L('Switching tests starts a new attempt.','Зміна тесту починає нову спробу.')}</small>
-  ${oral?`<h3>${a[0][lang]}</h3><p>${L('State the assumptions and prove the claim aloud. Give a situation where the method fails.','Вголос сформулюйте припущення й доведіть твердження. Наведіть ситуацію, коли метод не спрацьовує.')}</p><details><summary>${L('Compare with the model answer','Звірити зі зразком')}</summary><p>${a[1][lang]}</p>${a.slice(2,5).map((s,j)=>'<b>'+reasons18[n][j][lang]+'</b><p>'+s[lang]+'</p>'+mathBlock(s[2])).join('')}<p>${b.trap[lang]}</p></details>`:`<h3>${esc(ex.q)}</h3>${field18()}<small>±0.1%</small>`}
-  <div class="line18"><button data-back ${k?'':'disabled'}>←</button><button data-next class="primary18">${k===qs.length-1?L('Finish','Завершити'):L('Next','Далі')+' →'}</button>${oral?link18(n,'film'):''}</div></div>`;
-  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode!==+b.dataset.mode)begin(+b.dataset.mode)});
-  const input=root.querySelector('input');if(input){input.value=answers[k]??'';input.oninput=()=>answers[k]=input.value;input.onkeydown=e=>{if(e.key==='Enter')root.querySelector('[data-next]').click()}};
-  root.querySelector('[data-back]').onclick=()=>{k--;show()};
-  root.querySelector('[data-next]').onclick=()=>{if(k+1<qs.length){k++;show()}else finish()}
+  const {items,answers,k}=state,[j,n]=items[k],ex=exercise18(j,n),oral=mode===3,a=argumentsByTopic[j],b=analysis16[j];
+  const selected=examNames19.map((label,h)=>`<button data-mode="${h}" aria-pressed="${mode===h}">${label[lang]}${h!==mode&&activeExam19(h)?' •':''}</button>`).join('');
+  const model=()=>`<h3>${a[0][lang]}</h3><p>${L('State the assumptions and prove the claim aloud. Explain one case where it fails.','Вголос сформулюйте припущення й доведіть твердження. Наведіть ситуацію, коли воно не виконується.')}</p><details><summary>${L('Compare with the model answer','Звірити зі зразком')}</summary><p>${a[1][lang]}</p>${a.slice(2,5).map((s,h)=>'<b>'+reasons18[j][h][lang]+'</b><p>'+s[lang]+'</p>'+mathBlock(s[2])).join('')}<p>${b.trap[lang]}</p></details>`;
+  root.innerHTML=`<div class="line18 tabs18">${selected}</div><div class="read18">
+    <div class="trainTop19"><b>${k+1} / ${items.length} · ${titles[j][lang]}</b>${link18(i,'plan')}</div>
+    <progress value="${k+1}" max="${items.length}" aria-label="${L('Question','Запитання')}"></progress>
+    ${oral?model():`<h3>${esc(ex.q)}</h3>${field18()}<small>${L('Tolerance ±0.1%. Leave blank to skip.','Допуск ±0,1%. Залиште поле порожнім, щоб пропустити.')}</small>`}
+    <div class="line18"><button data-back ${k?'':'disabled'}>← ${L('Back','Назад')}</button><button data-next class="primary18">${k===items.length-1?L('Finish','Завершити'):L('Next','Далі')+' →'}</button>${oral?link18(j,'film'):''}</div>
+    <div class="status18" role="status"></div>
+    <small>${L('Each test resumes separately in this browser. A dot marks a saved attempt.','Кожен тест зберігається окремо в цьому браузері. Крапка позначає незавершену спробу.')}</small>
+    ${oral?'':`<div class="examNav19">${items.map((_,h)=>`<button data-jump19="${h}" aria-pressed="${k===h}" class="${answers[h].trim()?'filled19':''}">${h+1}</button>`).join('')}</div>`}
+    <a href="${url18(i,'plan/history')}">${L('Test history','Історія іспитів')} →</a></div>`;
+  const input=one('input'),res=one('[role=status]');
+  const visit=h=>{state.k=h;persist();show()};
+  if(input){
+   input.value=answers[k];
+   input.oninput=()=>{answers[k]=input.value;res.textContent='';one('[data-jump19][aria-pressed=true]').classList.toggle('filled19',!!input.value.trim());persist()};
+   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();one('[data-next]').click()}}
+  }
+  root.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{if(mode!==+btn.dataset.mode)begin(+btn.dataset.mode)});
+  root.querySelectorAll('[data-jump19]').forEach(btn=>btn.onclick=()=>visit(+btn.dataset.jump19));
+  one('[data-back]').onclick=()=>visit(k-1);
+  one('[data-next]').onclick=()=>{
+   const invalid=v=>v.trim()&&!Number.isFinite(answerValue(v));
+   if(invalid(answers[k])){res.textContent=feedback16('format');input.focus();return}
+   if(k+1<items.length){visit(k+1);return}
+   const bad=answers.findIndex(invalid);
+   if(bad!==-1){visit(bad);one('[role=status]').textContent=feedback16('format');return}
+   const skipped=answers.filter(v=>!v.trim()).length;
+   if(skipped&&!oral){
+    res.innerHTML=`${L('Unanswered questions','Запитання без відповіді')} · ${skipped}<div class="line18"><button data-return19>${L('Return to first blank','До першого пропуску')}</button><button data-confirm19>${L('Finish with skips','Завершити з пропусками')}</button></div>`;
+    one('[data-return19]').onclick=()=>visit(answers.findIndex(v=>!v.trim()));
+    one('[data-confirm19]').onclick=finish;return
+   }
+   finish()
+  }
  }
  function finish(){
-  let score=0,bad=[];
-  if(mode!==3)qs.forEach((e,j)=>{
-   const [ok,msg]=mark18(e,answerValue(answers[j]||''));
-   if(ok)score++;else{bad.push(`<details><summary>${titles[e.id][lang]}</summary><p>${esc(e.q)}</p>${e.hint===msg?'':'<p>'+msg+'</p>'}${worked18(e)}${link18(e.id,'drill')}</details>`);save('review18.'+e.id,{due:0,gap:0})}
+  const {items}=state,answers=state.answers.map(v=>v.trim()?answerValue(v):null);
+  let score=0;
+  if(mode!==3)items.forEach(([j,n],h)=>{
+   const v=answers[h],ok=mark18(exercise18(j,n),v)[0];
+   if(ok)score++;
+   attempt19(j,n,v,v===null?'skip':'exam',ok)
   });
-  root.innerHTML=`<div class="read18"><h3>${modes[mode][lang]} · ${mode===3?L('Complete','Завершено'):score+' / '+qs.length}</h3><div class="line18"><button>↻ ${L('New attempt','Нова спроба')}</button>${link18(i,'cards')}</div>${bad.length?'<p>'+L('Review these topics','Повторіть ці теми')+'</p>'+bad.join(''):''}</div>`;root.querySelector('button').onclick=()=>begin(mode)
- }begin(0)
+  const result={mode,at:Date.now(),items,answers,score};
+  credit19('exam.'+result.at);
+  save('outcomes19',[result,...outcomes19()].slice(0,20));save('exam19.'+mode,null);
+  report(result)
+ }
+ function report(result){
+  const {items,answers,score,at}=result;mode=result.mode;
+  remember19(i,'test',mode+'/result/'+at);
+  const oral=mode===3,skips=answers.filter(v=>v===null).length;
+  const mistakes=oral?'':items.map(([j,n],h)=>{
+   const v=answers[h];
+   if(mark18(exercise18(j,n),v)[0])return '';
+   const solved=journal19()[slot19(j,n)]?.ok;
+   return `<details><summary>${pad(j+1)} · ${esc(titles[j][lang])} · ${v===null?L('Skipped','Пропущено'):L('Incorrect','Помилка')}${solved?' ✓':''}</summary>${explanation19(j,n,v)}<div class="line18"><a href="${base19(j,n)}">${L('Practise this variant','Розібрати цей варіант')} →</a>${link18(j,'film')}</div></details>`
+  }).join('');
+  root.innerHTML=`<div class="read18"><h3>${examNames19[mode][lang]} · ${oral?L('Self-assessment','Самооцінка'):score+' / '+items.length}</h3>
+   ${oral?`<p>${L('The oral exam is for self-assessment. Review the proofs you found difficult.','Усний іспит передбачає самооцінку. Повторіть доведення, які викликали труднощі.')}</p>`:`<small>${L('Incorrect','Помилок')} · ${items.length-score-skips}　${L('Skipped','Пропущено')} · ${skips}</small>`}
+   <div class="line18"><button>↻ ${activeExam19(mode)?L('Resume','Продовжити'):L('New attempt','Нова спроба')}</button>${link18(i,'plan')} ${link18(i,'plan/history',L('History','Історія'))}</div>
+   ${mistakes?'<h3>'+L('Review these topics','Повторіть ці теми')+'</h3>'+mistakes:''}</div>`;
+  one('button').onclick=()=>begin(mode)
+ }
+ const m=Number(route()[4]);
+ if(route()[5]==='result'){
+  const result=outcomes19().find(r=>r.at===+route()[6]&&r.mode===m);
+  if(result)report(result);
+  else root.innerHTML=`<p>${L('This report is no longer available in this browser.','Цього звіту вже немає в цьому браузері.')}</p>${link18(i,'plan/history',L('History','Історія'))}`
+ }else begin([0,1,2,3].includes(m)?m:0)
 }

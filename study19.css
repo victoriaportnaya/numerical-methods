@@ -1,0 +1,65 @@
+/* Personal plan, trainer and exam. The same palette follows the reading theme. */
+.atelier18 .trainTop19,.atelier18 .row19,.atelier18 .response19{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.atelier18 .trainTop19{margin-bottom:12px}
+.atelier18 .trainTop19 label,.atelier18 .response19 label,.study.lesson-room .atelier18 .trainTop19 h3{margin:0}
+.atelier18 .trainTop19 select{margin-left:5px;padding:7px 9px}
+.atelier18 .planGrid19{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(256px,1fr);gap:clamp(18px,3cqi,40px);margin:18px 0}
+.atelier18 .row19,.atelier18 .empty19,.atelier18 .detail19{padding:14px 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:13px;margin:9px 0;overflow-wrap:anywhere}
+.atelier18 .row19>span{flex:1 1 190px}
+.atelier18 .row19 b{display:block;font:600 1rem/1.35 var(--sans);color:var(--strong);letter-spacing:-.014em}
+.atelier18 .row19 strong{font-weight:570}
+.atelier18 .row19 small{margin:5px 0 0}
+.atelier18 .row19:hover,.atelier18 .tiles19 a:hover,.atelier18 .pulse19 a:hover{border-color:var(--link);text-decoration:none;box-shadow:0 4px 14px #1731670c}
+.atelier18 .tiles19,.atelier18 .examNav19,.atelier18 .path19,.atelier18 .pulse19{display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.atelier18 .tiles19{grid-template-columns:repeat(5,1fr)}
+.atelier18 .tiles19 a,.atelier18 .examNav19 button:not(.zoom-equation,.math-zoom){display:grid;place-items:center;text-align:center;border:1px solid var(--edge);border-radius:9px;background:var(--sheet);color:var(--strong);min-height:38px;padding:6px 2px;font:550 .87rem/1.3 var(--sans)}
+.atelier18 .tiles19 a[data-kind=retry],.atelier18 .detail19.miss19{border-color:#ea904c;background:color-mix(in srgb,#ff984d 12%,var(--sheet))}
+.atelier18 .tiles19 a[data-kind=pass],.atelier18 .path19 .past19,.atelier18 .success19,.atelier18 .examNav19 button.filled19:not(.zoom-equation,.math-zoom){background:color-mix(in srgb,#32c294 14%,var(--sheet));border-color:#39a98d}
+.atelier18 .tiles19 a[data-kind=seen]{color:var(--link);background:var(--card)}
+.atelier18 .pulse19,.atelier18 .path19{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0;gap:9px}
+.atelier18 .path19>span,.atelier18 .pulse19>*{border-radius:12px;padding:12px;background:var(--sheet);color:var(--strong);font:550 .93rem/1.35 var(--sans);border:1px solid var(--edge);overflow-wrap:anywhere}
+.atelier18 .pulse19>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;padding:clamp(12px,2.25cqi,22px)}
+.atelier18 .pulse19 b{font-size:clamp(1.25rem,3.1cqi,1.75rem);font-weight:610;letter-spacing:-.025em}
+.atelier18 .pulse19 span{color:var(--label)}
+.atelier18 .pulse19 a b{color:var(--link)}
+.atelier18 .pulse19>:first-child,.atelier18 .path19 .now19,.atelier18 .examNav19 button[aria-pressed=true]:not(.zoom-equation,.math-zoom){color:#fff;background:#2254c9;border-color:#2254c9}
+.atelier18 .pulse19>:first-child span{color:#eef5ff}
+.atelier18 progress{display:block;width:100%;height:6px;accent-color:#4477e7;border:0;border-radius:6px;overflow:hidden;background:var(--edge);appearance:none}
+.atelier18 progress::-webkit-progress-bar{background:var(--edge)}
+.atelier18 progress::-webkit-progress-value{background:#4477e7}
+.atelier18 .pulse19>:first-child progress::-webkit-progress-bar{background:#ffffff40}
+.atelier18 .pulse19>:first-child progress::-webkit-progress-value{background:white}
+.atelier18 .examNav19{grid-template-columns:repeat(10,1fr);margin:14px 0}
+.atelier18 .response19{align-items:flex-end}
+.atelier18 .response19 label{flex:1 1 155px}
+.atelier18 .response19 button:not(.zoom-equation,.math-zoom){min-height:42px}
+.atelier18 .success19{border:1px solid;border-radius:12px;padding:15px;font-weight:640}
+.atelier18 .line18 a{margin:4px 8px 4px 0}
+.atelier18 .view18 :is(button,a,select,input):focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.atelier18 .trainer19 .status18:not(:empty){border-inline-start:4px solid #e98935;color:var(--strong);font-weight:500}
+.atelier18 .detail19 .tex18{max-width:100%;overflow:auto}
+.atelier18 .detail19 p:last-child{margin-bottom:0}
+@container at (max-width:635px){
+ .atelier18 .planGrid19{grid-template-columns:1fr;gap:8px}
+ .atelier18 .tiles19{grid-template-columns:repeat(6,1fr)}
+ .atelier18 .examNav19{grid-template-columns:repeat(5,1fr)}
+ .atelier18 .pulse19{gap:6px}
+ .atelier18 .pulse19>*{padding:10px}
+}
+@container at (max-width:440px){
+ .atelier18 .pulse19{grid-template-columns:1fr 1fr}
+ .atelier18 .pulse19>a{grid-column:1/-1;flex-direction:row;align-items:center}
+ .atelier18 .tiles19{grid-template-columns:repeat(5,1fr)}
+ .atelier18 .path19{grid-template-columns:1fr;gap:4px}
+ .atelier18 .path19 span{padding:7px 10px}
+ .atelier18 .row19{padding:12px}
+ .atelier18 .response19 button{width:100%}
+ .atelier18 .view18 input[type=text]{font-size:16px}
+ .atelier18 details,.atelier18 .detail19{padding:10px}
+ .atelier18 .tabs18 button:not(.zoom-equation,.math-zoom){padding:8px;font-size:.85rem;flex:auto}
+}
+.atelier18 .tools19{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.atelier18 .view18 [data-filter19]:not(.zoom-equation,.math-zoom){font-size:.86rem;min-height:34px;border-radius:22px}
+.atelier18 .view18{scroll-margin-top:100px}
+.atelier18 .view18 .tiles19 a:is(:hover,:focus-visible){border-color:var(--link)}
+.atelier18 .tiles19 a[data-kind=pass]:is(:hover,:focus-visible),.atelier18 .tiles19 a[data-kind=retry]:is(:hover,:focus-visible){border-color:var(--link)}
