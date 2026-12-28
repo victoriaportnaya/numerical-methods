@@ -85,18 +85,18 @@ function lessonList(i,staticMode=false){
     <div class="lessons">${[i*3,i*3+1,i*3+2].map(j=>`<a class="entry" data-topic="${j}" href="${staticMode?'#read-'+lang+'-'+j:linkLesson(j)}"><span class="num">${i+1}.${j%3+1}</span><span>${titles[j][lang]}</span>${done.includes(j)&&!staticMode?'<span class="tick filled">'+icon('check')+'</span>':'<span class="entry-icon">'+arrowRight+'</span>'}</a>`).join('')}</div></section>`
 }
 function figCaption(){
- return `<div class="fig-line"><span class="figNo">${L('Fig.','Рис.')} 01</span><i>z = f(x, y)</i><span class="spectrum" aria-hidden="true">−<b></b>+</span></div>`
+ return `<div class="fig-line"><span class="figNo">${L('Fig.','Рис.')} 01</span><i>z = f(x, y)</i><span class="spectrum" aria-hidden="true">−<b></b>+</span><button type="button" class="exit22" aria-label="${L('Close 3D model','Закрити 3D-модель')}">${icon('close')}</button></div>`
 }
 function home(){
   return `${intro()}
-  <div class="surface">${figCaption()}
+  <div class="surface" aria-label="${L('Interactive surface','Інтерактивна поверхня')}">${figCaption()}
    <canvas tabindex="0" aria-label="${L('Wave surface. Drag or use arrow keys to rotate.','Поверхня. Для обертання перетягніть її або натискайте клавіші зі стрілками.')}"></canvas>
    <div class="tools">
     <select name="surface" aria-label="${L('Surface','Поверхня')}"><option value="0">${L('Wave','Хвиля')}</option><option value="1">${L('Saddle','Сідло')}</option><option value="2">${L('Ripple','Брижі')}</option></select>
     <span class="drag">${icon('orbit')}${L('Drag to rotate','Тягніть для обертання')}</span>
     <button class="circle" data-play></button><button class="circle" data-expand></button>
    </div>
-   <div class="parameters"><label>${L('Grid density','Щільність сітки')}<input type="range" name="mesh" min="10" max="96" value="50"></label><label>${L('Amplitude','Амплітуда')}<input type="range" name="height" min=".1" max="1.4" step=".05" value="1"></label><button class="under" data-reset>${L('Reset','Скинути')}</button></div>
+   <div class="parameters"><label><span>${L('Grid density','Щільність сітки')} <output data-mesh22>50</output></span><input type="range" name="mesh" min="10" max="96" value="50"></label><label><span>${L('Amplitude','Амплітуда')} <output data-amp22>1.00</output></span><input type="range" name="height" min=".1" max="1.4" step=".05" value="1"></label><button class="under" data-reset>${L('Reset','Скинути')}</button></div>
   </div>`
 }
 
@@ -159,7 +159,7 @@ function lessonBar12(i,page){
  const link=(to,name,word,side)=>`<a href="${to}" class="${side}12" title="${name}" aria-label="${word+' · '+name}">${side==='prev'?arrowRight:''}<span>${word}</span>${side==='next'?arrowRight:''}</a>`;
  return `<div role="navigation" class="pager12" aria-label="${L('Navigate this lesson','Навігація уроком')}">
  <div class="stepsTop12">${link(prev,pname,previous,'prev')}
- <label class="choosePart12"><span>${pad(index+1)} / ${pad(parts.length)}</span><select id="section-picker" aria-label="${L('Lesson section','Розділ уроку')}">${parts.map(([id,en,uk],j)=>`<option value="${unitLink12(i,id,page)}" ${j===index?'selected':''}>${L(en,uk)}</option>`).join('')}</select>${nmGlyph('angle')}</label>
+ <label class="choosePart12"><span>${pad(index+1)} / ${pad(parts.length)}</span><select id="section-picker" aria-label="${L('Lesson section','Розділ уроку')}">${parts.map(([id,en,uk],j)=>`<option value="${unitLink12(i,id,page)}" ${j===index?'selected':''}>${j===index&&id==='studio'?label12(tool18()):L(en,uk)}</option>`).join('')}</select>${nmGlyph('angle')}</label>
  ${link(next,nname,after,'next')}</div>
  <div class="track12">${parts.map((part,j)=>`<a href="${unitLink12(i,part[0],page)}" aria-label="${pad(j+1)} · ${label12(part)}" title="${pad(j+1)} · ${label12(part)}" ${j===index?'aria-current="step"':''} class="${j<index?'past12':''}"></a>`).join('')}</div>
  </div>
@@ -178,7 +178,7 @@ function wireTabs12(i){
    save(key+'.'+i,j);
    if(key==='tasks12'&&route()[0]==='lesson'&&route()[2]==='questions'){
     const sub=['/solo','/apply','','/steps'][j];
-    try{history.replaceState(null,'',link16(i,'questions'+sub))}catch{}
+    try{history.replaceState(null,'',link16(i,'questions'+sub));rememberSpot22(i)}catch{}
    }
   })
  }
@@ -285,15 +285,16 @@ function renderStudy(page){
  </div>`;
  document.title=titles[i][lang]+' · '+(id==='theory'?bookTitles13()[bookAt13(i)-1]:label12(parts[index]))+' · Numerics';
  $('#choose').onchange=e=>location.hash=e.target.value;
- $('#tools18').onchange=e=>location.hash=e.target.value;
+ $('#tools18').onclick=()=>directory22(i,id);
  $('#section-picker').onchange=e=>location.hash=e.target.value;
  if(!lab)syncDone12(i);
  mountPart12(i,id);
  if(id==='studio')save('workshop19.'+i,location.hash);
- save('part12.'+page+'.'+i,id);save('last',i);
+ save('part12.'+page+'.'+i,id);save('last',i);rememberSpot22(i);
  save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2',chapter:id==='further'&&route()[3]==='3'});save('module12',Math.floor(i/3));
 }
 function resume12(i){
+ const exact=spot22(i,read('spot22.'+i,''));if(exact)return exact;
  const item=read('lastView12',null);
  if(item?.i===i&&item.page==='lesson'&&item.id==='studio'&&savedTool19(i))return savedTool19(i);
  return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))+(item?.i===i&&item.chapter?'/3':item?.i===i&&item.detail?'/2':'')
@@ -407,6 +408,9 @@ function render(keep=false){
  if((common&&!id)||(!num&&['practice','formulas','cases'].includes(page))){
    try{history.replaceState(null,'',common?unitLink12(active,here12,page):linkLesson(active,page))}catch{}
  }
+ if(page==='lesson'&&here12==='studio'&&!route()[3]){
+   try{history.replaceState(null,'',savedTool19(active)||url18(active))}catch{}
+ }
  if(page==='lesson'&&here12==='theory')bookSave13(active);
  header(page);
  if(common)renderStudy(page);
@@ -435,10 +439,13 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();render()}
 });
 document.addEventListener('keydown',ev=>{
+ if(!ev.defaultPrevented&&ev.key==='/'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!['TEXTAREA','INPUT','SELECT'].includes(ev.target.tagName)&&!ev.target.isContentEditable&&!$('dialog[open]')&&!$('.surface.full')&&!$('#lookup')){
+  ev.preventDefault();quickSearch();return
+ }
  if(!ev.defaultPrevented&&!ev.metaKey&&!ev.altKey&&!ev.ctrlKey&&!ev.shiftKey&&['ArrowRight','ArrowLeft'].includes(ev.key)&&!['SELECT','TEXTAREA','INPUT','BUTTON','A','SUMMARY'].includes(ev.target.tagName)&&!ev.target.isContentEditable&&!$('dialog[open]')&&!$('.nm-dock.is-open')&&!window.getSelection()?.toString()){
    const link=$(ev.key==='ArrowLeft'?'.pager12 .prev12':'.pager12 .next12');
    if(link){ev.preventDefault();link.click();return}
  }
- if(ev.key==='Escape'&&reading16&&$('#read16')&&!document.querySelector('dialog[open]')&&!ev.defaultPrevented)$('#read16').click();if(ev.key==='Escape')hideMenu(true);if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&!$('#modal').open&&!['TEXTAREA','INPUT'].includes(ev.target.tagName)){ev.preventDefault();quickSearch()}});
+ if(ev.key==='Escape'&&reading16&&$('#read16')&&!document.querySelector('dialog[open]')&&!ev.defaultPrevented)$('#read16').click();if(ev.key==='Escape')hideMenu(true);if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&!$('dialog[open]')&&!$('.surface.full')&&!['TEXTAREA','INPUT'].includes(ev.target.tagName)){ev.preventDefault();quickSearch()}});
 window.addEventListener('hashchange',()=>render());try{history.scrollRestoration='manual'}catch{}
 render();

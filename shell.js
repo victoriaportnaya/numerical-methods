@@ -1,6 +1,7 @@
 const markNM='<svg class="nm-symbol" viewBox="0 0 94 42" width="78" height="36" fill="currentColor" aria-hidden="true"><path d="M0 41V1h10l20 25V1h10v40H30L10 16v25zm47 0V1h11l12.5 19L83 1h11v40H84V16L70.5 36 57 16v25z"/></svg>';
 function brand(url='#home'){return `<a class="brand nm-brand" href="${url}" aria-label="${L('Numerical Methods','Чисельні методи')}">${markNM}<strong>${L('Numerical<br>Methods','Чисельні<br>методи')}</strong></a>`}
 const glyphsNM={
+play22:'M4 4h16v16H4zM10 8l6 4-6 4z',
 home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
 syllabus:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
 lab:'M8 3h8M10 3v7L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2l-6-9V3M8 14h8',
@@ -20,32 +21,6 @@ function syncHubProgress(){
  document.querySelectorAll('[data-course-progress]').forEach(el=>{el.textContent=done.length+' / 30';el.parentNode.nextElementSibling.firstElementChild.style.width=(100*done.length/30)+'%'});
  document.querySelectorAll('[data-rail-lesson]').forEach(el=>el.classList.toggle('passed',done.includes(+el.dataset.railLesson)));
 }
-function quickSearch(area){
- const formulas=area==='formulas';
- hideMenu();
- const d=$('#modal'),t=formulas?L('Find a formula','Пошук формули'):L('Find a lesson','Пошук уроку');
- d.innerHTML=`<div class="nm-find"><div class="row"><strong>${t}</strong><button class="circle" aria-label="${L('Close','Закрити')}" onclick="this.closest('dialog').close()">${icon('close')}</button></div>
- <label>${loupe}<input type="search" id="globalSearch" autocomplete="off" aria-label="${t}" placeholder="${L('Method, topic or lesson number','Метод, тема або номер уроку')}"></label><div class="nm-hits" id="hits"></div></div>`;
- const field=$('#globalSearch'),list=$('#hits');
- const fill=()=>{
-  const q=simplify(field.value);
-  list.innerHTML=titles.map((title,j)=>{
-   const number=/^\d+$/.test(q);
-   if(q&&!(number?+q===j+1:matches(j,q))){
-    if(!number&&q.length>2&&q.split(' ').every(w=>simplify(fieldCases[j][0].join(' ')).includes(w)))
-     return `<a href="${formulas?linkLesson(j,"formulas"):caseLink(j)}"><b>${pad(j+1)}</b><span>${esc(fieldCases[j][0][lang])}<small>${L('Case study','Практикум')} · ${title[lang]}</small></span>${arrowRight}</a>`;
-    return ''
-   }
-   const extra=q&&!number&&!matches(j,q,false);
-   return `<a href="${formulas?linkLesson(j,'formulas'):linkLesson(j)+(extra?'/further':'')}"><b>${pad(j+1)}</b><span>${title[lang]}${extra?`<small>${esc(moreTheory[j][0][lang])}</small>`:''}</span>${arrowRight}</a>`
-  }).join('')||`<p>${L('No matching lessons.','Уроків за цим запитом немає.')}</p>`;
-  list.scrollTop=0
- };
- field.value='';fill();field.oninput=fill;
- list.onclick=e=>{if(e.target.closest('a'))d.close()};
- field.onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){const a=list.querySelector('a');if(a){e.preventDefault();e.key==='Enter'?a.click():a.focus()}}};
- d.showModal();field.focus()
-}
 function hubBar(page,toolsNM,toggle,find){
  const isLesson=page==='lesson'||page==='lab',section=isLesson?Math.floor(active/3):-1;
  const destinations=[['home',L('My dashboard','Мій кабінет')],['syllabus',L('Study plan','Навчальний план')],['cases',L('Case studies','Практикум')],['practice',L('Problems','Задачі')],['lab',L('Laboratory','Лабораторія')],['formulas',L('Formulas','Формули')],['explore',L('Experiments','Експерименти')],['saved',L('Saved','Збережені')]];
@@ -61,7 +36,7 @@ function hubBar(page,toolsNM,toggle,find){
  <button id="railShade" tabindex="-1" aria-label="${L('Close menu','Закрити меню')}"></button>
  <div class="nm-rail" id="nav" role="navigation" aria-label="${L('Course navigation','Навігація курсом')}">
  <div class="rail-logo">${brand()}<button id="closeRail" aria-label="${L('Close','Закрити')}">${icon('close')}</button></div>
- <button id="findTopic">${loupe} ${L('Find a lesson…','Знайти урок…')} <kbd>⌘K</kbd></button>
+ <button id="findTopic">${loupe} ${L('Find a lesson…','Знайти урок…')} <kbd>/</kbd></button>
  <div class="nm-scroll">
  ${isLesson?`<div class="backRail12"><a href="#home">${nmGlyph('home')} ${L('Home','Головна')}</a><a href="#syllabus/${section+1}">${nmGlyph('syllabus')} ${L('Plan','План')}</a></div>${rail12(page)}`:''}
  <details class="dock-group" ${isLesson?'':'open'}><summary>${L('Main','Головне')}${nmGlyph('angle')}</summary><div>

@@ -42,25 +42,22 @@ function freshDashboard(i,m,next,started,total,mod,resume,tags,go,miniLabels){
  const lesson=linkLesson(i),caseIndex=fieldDone(i)?nextCase(i):i,progress=fieldCount();
  const bar=(entries,names)=>entries.map(([n,count],k)=>`<a class="meter11" href="${go[k]}"><span>${names[k]}</span><b>${n} <em>/ ${count}</em></b><progress max="${count}" value="${n}" aria-label="${names[k]}"></progress></a>`).join('');
  const surfaceLabel=L('Open the interactive surface','Відкрити інтерактивну поверхню');
- const actions=[['steps',L('Algorithm','Алгоритм'),lesson+'/algorithm'],['lab',L('Lab','Лабораторія'),linkLesson(i,'lab')],['lessons',L('Textbook','Підручник'),lesson+'/theory'],['cases',L('Case','Кейс'),lesson+'/casework']];
  return `<div class="hub-sheet hub-overview desk11">
  <section class="learn-profile">
  <div class="lead11"><div class="subject11"><span>${next<0?L('Completed','Завершено'):L('Active course','Активний курс')}</span><button class="about">${nmGlyph('info')} ${L('About','Про курс')}</button></div>
  <h1>${L('Numerical Methods','Чисельні методи')}</h1>
  <div class="meta11"><span>${nmGlyph('layers')}${L('10 modules','10 модулів')}</span><span>${nmGlyph('lessons')}${L('30 lessons','30 уроків')}</span><span>${nmGlyph('steps')}${L('40 algorithms','40 алгоритмів')}</span></div>
  <div class="actions11"><a class="primary" href="${resume12(i)}">${resume}${arrowRight}</a><a href="${url18(i,'plan')}">${nmGlyph('steps')}${L('My study plan','Мій план')}</a><a href="#syllabus">${nmGlyph('syllabus')}${L('Syllabus','Програма')}</a></div></div>
- <button id="showSurface" title="${surfaceLabel}" aria-label="${surfaceLabel}">${campusPlot()}<span>3D ${icon('expand')}</span></button></section>
+ <button id="showSurface" title="${surfaceLabel}" aria-label="${surfaceLabel}">${campusPlot()}<span>${L('Explore 3D','Модель 3D')} ${icon('expand')}</span></button></section>
  <div class="duo11">
- <section class="next11"><div class="subline11"><div>${nmGlyph('cap')}${next<0?L('Review','Повторення'):started?L('Continue learning','Продовжити навчання'):L('First lesson','Перший урок')} <span>${pad(i+1)} / 30</span></div>${topicPin(i)}</div>
- <h2><a class="bookmark" href="${resume12(i)}">${esc(titles[i][lang])} ${nmGlyph('diag')}</a></h2>
- <p>${started&&next>=0&&read('last',-1)===i?`<span class="resumePart12">${L('Resume from','Продовжити з розділу')} ${label12(lessonParts12.find(row=>row[0]===resume12(i).split('/')[2]))}</span>`:prose(esc(contrasts[i].question[lang]))}</p>
- <div class="shortcuts11">${actions.map(([k,name,url])=>`<a href="${url}">${nmGlyph(k)}${name}</a>`).join('')}</div></section>
+ <section class="next11">${lessonPanel22(i)}</section>
  <section class="stats11"><div class="subline11"><h2>${L('Progress','Прогрес')}</h2><div class="stat-switch11"><button data-level11="0" aria-pressed="true">${L('Course','Курс')}</button><button data-level11="1" aria-pressed="false">${L('Module','Модуль')} ${pad(m+1)}</button></div></div>
- <div data-panel11="0">${bar(total,tags)}</div><div data-panel11="1" hidden>${bar(mod,miniLabels)}</div></section></div>
+ <div data-panel11="0">${bar(total,tags)}</div><div data-panel11="1" hidden>${bar(mod,miniLabels)}</div>${modules22(i)}</section></div>
  <a class="spot11" href="${caseLink(caseIndex)}"><span class="case-art11">${fieldIcon11()}</span><span class="preview11"><small>${L('Case studies','Практикум')} · ${L('Case','Кейс')} ${pad(caseIndex+1)}</small><strong>${esc(fieldCases[caseIndex][0][lang])}</strong></span><span class="case-track11"><b>${progress} / 30</b> ${L('solved','розв’язано')}<span><i style="width:${progress/30*100}%"></i></span></span><span class="go11">${arrowRight}</span></a>
  </div>`
 }
 function wireProgress11(){
+ bindDesk22();
  document.querySelectorAll('[data-level11]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-level11]').forEach(q=>q.setAttribute('aria-pressed',q===b));
   document.querySelectorAll('[data-panel11]').forEach(q=>q.hidden=q.dataset.panel11!==b.dataset.level11)

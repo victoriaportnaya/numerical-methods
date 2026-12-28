@@ -17,16 +17,12 @@ const groups20=[
 function lessonTools20(i,id){
  const page=id==='studio'?tool18()[0]:'';
  const link=(tool,icon,long,short)=>`<a href="${url18(i,tool)}" ${page===tool?'aria-current="page"':''} title="${long}">${nmGlyph(icon)}<span>${long}</span><em>${short}</em></a>`;
- const options=groups20.map(group=>`<optgroup label="${group[lang]}">${group[2].map(t=>{
-  const name=parts18.find(row=>row[0]===t)[1+lang];
-  return `<option value="${url18(i,t)}" ${page===t?'selected':''}>${name}</option>`
- }).join('')}</optgroup>`).join('');
  return `<div role="navigation" class="fast20" aria-label="${L('Lesson tools','Інструменти уроку')}">
  ${link('plan','steps',L('My study plan','Мій план'),L('Plan','План'))}
  ${link('drill','practice',L('Practice','Тренажер'),L('Practice','Задачі'))}
  ${link('book','code',L('Python notebook','Блокнот Python'),'Python')}
  ${pdfLink20(i,`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>${L('Lecture notes','Конспект')} PDF</span><em>PDF</em>`)}
- <label><span>${L('All tools','Усі інструменти')}</span><em>${L('More','Ще')}</em>⌄<select aria-label="${L('Workshop tools','Інструменти майстерні')}" id="tools18">${page?'':`<option value="" selected disabled>${L('All tools','Усі інструменти')}</option>`}${options}</select></label>
+ <button type="button" id="tools18" aria-haspopup="dialog" aria-label="${L('All sections and tools','Усі розділи та інструменти')}">${nmGlyph('home')}<span>${L('All tools','Усі інструменти')}</span><em>${L('More','Ще')}</em></button>
  </div>`
 }
 function bar18(i,id){

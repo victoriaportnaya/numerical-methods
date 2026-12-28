@@ -141,7 +141,7 @@ function remember19(i,page,detail=''){
  if(tool18()[0]!==page)return;
  const dest=url18(i,page)+(detail?'/'+detail:'');
  if(location.hash!==dest)try{history.replaceState(null,'',dest)}catch{}
- save('workshop19.'+i,dest)
+ save('workshop19.'+i,dest);rememberSpot22(i)
 }
 function savedTool19(i){
  const dest=read('workshop19.'+i,''),base='#lesson/'+(i+1)+'/studio/';
