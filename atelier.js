@@ -22,7 +22,7 @@ function lessonTools20(i,id){
  ${link('drill','practice',L('Practice','Тренажер'),L('Practice','Задачі'))}
  ${link('book','code',L('Python notebook','Блокнот Python'),'Python')}
  ${pdfLink20(i,`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>${L('Lecture notes','Конспект')} PDF</span><em>PDF</em>`)}
- <button type="button" id="tools18" aria-haspopup="dialog" aria-label="${L('All sections and tools','Усі розділи та інструменти')}">${nmGlyph('home')}<span>${L('All tools','Усі інструменти')}</span><em>${L('More','Ще')}</em></button>
+ <button type="button" id="tools18" aria-haspopup="dialog" aria-label="${L('All sections and tools','Усі розділи та інструменти')}">${nmGlyph('syllabus')}<span>${L('All tools','Усі інструменти')}</span><em>${L('More','Ще')}</em></button>
  </div>`
 }
 function bar18(i,id){

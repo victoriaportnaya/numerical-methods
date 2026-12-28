@@ -1,0 +1,161 @@
+/* One sticky row for the section picker and workshop. */
+@media screen {
+ .study.book12 .title12{padding-block:8px 0}
+ .study.book12 .pager12{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:5px 0 0}
+ .study.book12 .pager12 .stepsTop12{grid-template-columns:39px minmax(0,1fr) 39px;min-width:0;gap:4px;padding:4px}
+ .study.book12 .stepsTop12>a{padding:0;min-height:39px}
+ .study.book12 .stepsTop12>a span,.study.book12 .fast20 span{display:none}
+ .study.book12 .pager12 .track12{grid-column:1/-1}
+ .study.book12 .pager12 .track12 a{height:15px}
+ .study.book12 .pager12 .fast20{margin:0;padding:4px;gap:2px}
+ .study.book12 .pager12 .fast20>*,.study.book12 .pager12 .fast20 #tools18{flex:0 0 auto;padding:6px 11px;gap:6px;min-height:40px;flex-direction:row;font-size:.87rem}
+ .study.book12 .fast20 em{display:block}
+ .study.book12 .pager12 .choosePart12{padding-inline:9px 18px;gap:8px}
+ .study.book12 .pager12 .choosePart12 #section-picker{padding:0;text-overflow:ellipsis}
+ .study.book12>.shortcut18{max-width:1110px;margin:12px auto 0;gap:7px 16px}
+ .study.book12>.shortcut18 a{display:inline-flex;align-items:center;min-height:36px;gap:6px}
+ .study.book12 .foot12{padding-block:6px}
+ .study.lesson-room.book12 .reading>article>.part:first-child,.study.lesson-room.book12 .reading .opening{--space:clamp(13px,1.75cqi,20px)}
+ .study.book12 .reading{scroll-margin-top:calc(var(--hubbar) + 70px)}
+ .navigator22 .notes23{padding:12px 0 0;font:560 .91rem var(--sans)}
+ .navigator22 .notes23 a{color:var(--link)}
+ @container studyspace (max-width:925px){
+  .study.book12 .pager12 .fast20>*,.study.book12 .pager12 .fast20 #tools18{padding-inline:8px}
+  .study.book12 .fast20 a svg{display:none}
+  .study.book12 .choosePart12 span{display:none}
+ }
+ @container studyspace (max-width:710px){
+  .study.book12 .pager12 .fast20 a{display:none}
+  .study.book12 .pager12 .fast20{background:none;padding:0}
+  .study.book12 .pager12 .fast20 #tools18{min-height:44px;gap:5px;padding-inline:10px}
+  .study.book12 .pager12{gap:0 4px}
+ }
+ @container studyspace (max-width:425px){
+  .study.book12 .pager12 .stepsTop12{grid-template-columns:36px minmax(0,1fr) 36px;gap:3px;padding:3px}
+  .study.book12 .pager12 .fast20 #tools18{width:45px;padding:0}
+  .study.book12 .fast20 #tools18 em{display:none}
+  .study.book12 .pager12 .fast20 #tools18 svg{width:21px;height:21px}
+  .study.book12 .pager12 .choosePart12 #section-picker{font-size:.9rem}
+ }
+ .study .hidden23{display:none!important}
+ .book12 .book13.overview23>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .study.book12 .book13 .top13{margin-block:0 8px}
+ .study.book12 .book13 .tabs13{margin-bottom:12px}
+ .study.book12 .book13 .tabs13 a{padding-block:8px;display:grid;place-items:center;min-height:37px}
+ .study.book12 .book13 .theory-lead,.study.book12 #example h3{margin:8px 0 13px}
+ .study.book12 #example ol{margin-block:9px}
+ .study.book12 #example ol>li{margin-block:7px}
+ .book12 #algorithm .procedure .stepdeck12{margin-block:10px 3px}
+ .study.book12 #algorithm .algorithm-tools{padding:10px 12px;gap:7px;margin-top:10px}
+ .study.book12 #algorithm .algorithm-goal{margin:8px 0}
+ .study.book12 #algorithm .codeAlgo16,.study.book12 #algorithm .algorithm-switch{margin-block:0 10px}
+ .study.book12 #algorithm .algorithm-switch button{padding-block:8px}
+ .study.book12 #proof .proof-tabs,.study.book12 #proof .step-arrows{margin:8px 0 0}
+ .study.book12 #proof>.chalk .visual-caption{padding:9px 13px;font-size:1.03rem}
+ .study.book12 #proof .proof-tabs button{padding-inline:9px}
+ @container studyspace (min-width:835px){
+  .study.lesson-room.book12 .reading>article>#proof.part{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 20px;align-items:start;grid-template-rows:auto auto auto 1fr auto}
+  .study.book12 #proof>h2,.study.book12 #proof>.claim{grid-column:1/-1}
+  .study.lesson-room.book12 #proof>.chalk{grid-column:1;grid-row:3/6;width:100%;margin:0;max-width:none}
+  .study.book12 #proof .proof-tabs,.study.book12 #proof .explanation,.study.book12 #proof .step-arrows{grid-column:2;min-width:0;margin:0}
+  .study.book12 #proof .proof-tabs button{font-size:.86rem}
+  .study.book12 #proof .proof-tabs button span{display:none}
+ }
+}
+.study .switch23{display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:100%;margin:0 0 10px;color:var(--copy)}
+.study .switch23 button,.study .pin23{
+ display:inline-flex;justify-content:center;align-items:center;gap:7px;
+ font:570 .9rem/1.25 var(--sans);letter-spacing:-.014em;min-height:37px;
+ padding:8px 15px;border-radius:11px;border:1px solid transparent;
+ background:transparent;color:var(--copy);transition:background .13s,color .13s
+}
+.study .switch23 button:hover,.study .pin23:hover{color:var(--link);background:var(--select)}
+.study .switch23 button[aria-pressed=true]{background:var(--nav12,#2355cf);color:white}
+.study :is(.switch23 button,.pin23,.graph23,.measure23 select,.measure23 button):focus-visible{outline:3px solid #459dff;outline-offset:2px}
+.study .reading :is(.book13,.depth-body,#example) .switch23{border-bottom:1px solid var(--edge);padding-bottom:8px}
+@container studyspace (max-width:530px){
+ .study .switch23{gap:2px}
+ .study .switch23 button{font-size:.84rem;flex:1 1 auto;padding:8px 6px;min-height:38px}
+}
+
+/* The diagram, trend and guide share a single control panel. */
+@media screen {
+ .study.book12 #experiment>h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .study.lesson-room.book12 #experiment .lab-intro{position:relative;height:0;margin:0;display:block}
+ .study.lesson-room.book12 #experiment .lab-intro .widen{position:absolute;top:0;right:0;z-index:1;min-height:37px;height:37px;min-width:37px}
+ #experiment>#labContent>.switch23{margin-right:150px}
+ #experiment #labContent .switch23{margin-bottom:8px}
+ #experiment #labContent .layout14{gap:10px}
+ #experiment #labContent .stage14{grid-area:1/1}
+ #experiment #labContent .guide23{grid-area:1/1;align-self:start}
+ #labContent[data-mode23="2"] .stage14,
+ #labContent:not([data-mode23="2"]) .guide23,
+ #labContent:not([data-mode23="1"]) .trend23,
+ #labContent[data-mode23="1"] :is(#key,.plot-scroll,.probe-hint){display:none!important}
+ .study.lesson-room #experiment #labContent .guide23{padding:clamp(12px,2.2cqi,24px);background:var(--panel);border-radius:16px}
+ .study.lesson-room #experiment #labContent .guide23 p{margin:0 0 14px}
+ .study.lesson-room #experiment #labContent .guide23 .guide14{display:block;margin-block:12px}
+ .study.lesson-room #experiment #labContent .guide23 .lab-conclusion:not([hidden]){background:var(--sheet);border-radius:12px;padding:12px}
+ .study.lesson-room #experiment #labContent .panel14{padding:12px;gap:8px;justify-content:center}
+ .study.lesson-room #experiment #labContent .sliders{gap:6px}
+ .study.lesson-room #experiment #labContent .stage14 #key{padding-block:8px 2px}
+ .study.lesson-room #experiment #labContent .stage14 .probe-hint{padding-block:6px 9px}
+ .study.lesson-room #experiment #labContent .stage14 .input15{margin:4px 8px 7px;gap:6px;padding:4px 7px}
+ .study.lesson-room #experiment #labContent .input15 #source15{flex:1 1 60px;order:0;min-width:40px;height:30px}
+ .study.lesson-room #experiment #labContent .input15 label{min-width:6.6em}
+ .study.lesson-room #experiment #labContent .input15 #tie15{padding:5px 7px}
+ .study.lesson-room #experiment #labContent #metrics{padding-block:5px}
+ #labContent #metrics>span{padding-block:4px}
+ #labContent #metrics .ref23{flex-basis:100%;color:var(--copy);font:520 .8rem/1.3 var(--sans);text-align:right;margin:0;overflow-wrap:anywhere}
+ .study #labContent .pin23{width:100%;background:var(--paleblue);color:var(--link);padding-inline:6px;font-size:.855rem}
+ .study #labContent .pin23:hover{box-shadow:inset 0 0 0 1px var(--link)}
+ .study #labContent .pin23[aria-pressed=true]{background:#fff0c8;color:#7d4804}
+ .study.lesson-room #experiment #labContent .lab-variants{gap:5px;align-items:center}
+ .study.lesson-room #experiment #labContent .lab-variants span{display:none}
+ .study.lesson-room #experiment #labContent .lab-variants button{flex:1 1 auto;padding:6px;font-size:.93rem;min-height:35px}
+ .study.lesson-room #experiment #labContent .lab-variants [data-preset16]{font:540 .82rem/1.3 var(--sans)}
+ .trend23{margin:auto 0;width:100%;min-width:0;color:#f5faff;font:500 .88rem/1.35 var(--sans);font-variant-numeric:tabular-nums}
+ .trend23 .measure23{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0}
+ .study #labContent .measure23 select,.study #labContent .measure23 button{margin:0;border:1px solid #91b4ee63;border-radius:9px;background:#223e66;color:#fff;font:540 .87rem/1.3 var(--sans);min-width:0;padding:7px;min-height:35px;cursor:pointer}
+ .study #labContent .measure23 button[aria-pressed=true]{background:#abf3f8;color:#093c56}
+ .study #labContent .measure23 button[hidden]{display:none}
+ .study #labContent .measure23 output{margin:0 0 0 auto;color:#88f5fc;background:none;white-space:nowrap;font:620 .95rem/1.3 var(--sans);padding:0}
+ .trend23 .graph23{touch-action:pan-y;user-select:none;cursor:ew-resize;width:100%}
+ .trend23 svg{width:100%;height:auto;display:block;pointer-events:none}
+ .trend23 .hint23{color:#cfddf2;font-size:.8rem;text-align:center;padding:0 8px 10px}
+ .trend23 .hint23 b{color:#f1f8ff}
+ @container studyspace (max-width:620px){
+  #experiment>#labContent>.switch23{margin-right:42px}
+  .study.lesson-room.book12 #experiment .lab-intro .widen{font-size:0;gap:0;width:37px;justify-content:center;padding:0}
+  .study.lesson-room.book12 #experiment .lab-intro .widen svg{width:18px;height:18px}
+ }
+ @container play (max-width:726px){
+  .study.lesson-room #experiment #labContent .panel14{grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:7px 14px}
+  .study.lesson-room #experiment #labContent .panel14 .lab-variants{grid-column:1;grid-row:auto}
+  .study.lesson-room #experiment #labContent .panel14 #metrics{grid-area:1/2}
+  .study.lesson-room #experiment #labContent .panel14 .controlPower16{grid-column:1/-1;grid-template-columns:1fr 1fr}
+  .study.lesson-room #experiment #labContent .panel14 .pin23{grid-column:2;grid-row:2}
+ }
+ @container play (max-width:555px){
+  .study.lesson-room #experiment #labContent .panel14{display:flex;align-items:stretch;padding:9px;gap:6px}
+  .study.lesson-room #experiment #labContent .sliders{gap:3px 6px}
+  .study.lesson-room #experiment #labContent .panel14 .controlPower16{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .study.lesson-room #experiment #labContent .controlPower16 label{min-width:0;flex-wrap:wrap}
+  .study.lesson-room #experiment #labContent .controlPower16 input{min-width:0;width:100%}
+  .study.lesson-room #experiment #labContent #metrics{gap:5px 10px;padding:5px 0 2px}
+  .study.lesson-room #experiment #labContent #metrics>span{gap:2px;padding:1px 0}
+  #labContent #metrics .ref23{flex-basis:auto;text-align:left}
+  .study.lesson-room #experiment #labContent .stage14{padding-bottom:4px}
+  .study.lesson-room #experiment #labContent .stage14 #key{padding-block:5px 0}
+  .study.lesson-room #experiment #labContent .stage14 .input15{margin:3px 6px}
+ }
+ @container studyspace (max-width:330px){
+  #experiment #labContent .switch23 button{font-size:.78rem;padding-inline:3px}
+  .study.lesson-room #experiment #labContent .input15 #source15{flex:1 0 100%;order:3}
+ }
+}
+@media print{
+ .study .switch23,.study .pin23,.study .trend23,.study>.shortcut18{display:none!important}
+}
+.study.lesson-room #example ol>li[value]:before{content:attr(value)}
+#labScope:has(#labContent:not([data-mode23="0"])) [data-zoom-frame]{display:none}

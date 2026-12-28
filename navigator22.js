@@ -189,7 +189,7 @@ function quickSearch(area,onSelect){
 }
 function directory22(i,id){
  const tabs=[L('Lesson sections','Розділи уроку'),L('Workshop','Майстерня')];
- const box=dialog22(L('Lesson ','Урок ')+pad(i+1)+' · '+esc(titles[i][lang]),`<div class="filters22">${tabs.map((t,k)=>`<button type="button" data-view22="${k}">${t}</button>`).join('')}</div><div class="directory22"></div>`);
+ const box=dialog22(L('Lesson ','Урок ')+pad(i+1)+' · '+esc(titles[i][lang]),`<div class="filters22">${tabs.map((t,k)=>`<button type="button" data-view22="${k}">${t}</button>`).join('')}</div><div class="directory22"></div><div class="notes23">${pdfLink20(i)}</div>`);
  const content=box.querySelector('.directory22');
  const categories=[
   [L('Understanding','Основи'),['overview','theory','further']],

@@ -58,6 +58,7 @@ function attachPlot(i){
     const list=keys14(i,ds,hidden14);
     if(keys._legend14!==list){keys.innerHTML=list;keys._legend14=list}
     $('#metrics').innerHTML=ds.stats.map(([k,v])=>`<span><span>${formatIndices(k)}</span><strong>${metricValue(v)}</strong></span>`).join('');
+    lab23.refresh(v,x,ds.stats);
     $('#minus').disabled=v<=a[4];$('#plus').disabled=v>=a[5];
     const index=x===1.3&&(i!==9||state.angle===45)?contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9):-1;
     presets.forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
@@ -101,9 +102,10 @@ function attachPlot(i){
   $('[data-preset16]').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;if(i===9)state.step=2;s.value=walks16[i].v;update()};
   $('#restore').onclick=()=>{stop();if(source)source.value=1.3;Object.assign(state,location16(i));s.value=state.isLab?state.v:a[7];if(!state.isLab)save('parameter'+i,+s.value);update()};
   if(i===4){const run=()=>{if($('#basins').open)fractal($('#fractal'),+$('#degree').value)};$('#basins').ontoggle=run;$('#degree').onchange=run}
+  const lab23=mountLab23(i,s,state,stop,update);
   update();refreshButton();let lastWidth=box.clientWidth;
   const ro=new ResizeObserver(()=>{if(box.clientWidth!==lastWidth){lastWidth=box.clientWidth;update()}});ro.observe(box);
-  return ()=>{stop();ro.disconnect()}
+  return ()=>{stop();ro.disconnect();lab23.dispose()}
 }
 function codePane(i){
   return `<section class="part" id="program"><h2>${L('Code example','Приклад коду')}</h2>

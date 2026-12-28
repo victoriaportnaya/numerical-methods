@@ -161,6 +161,7 @@ function lessonBar12(i,page){
  <div class="stepsTop12">${link(prev,pname,previous,'prev')}
  <label class="choosePart12"><span>${pad(index+1)} / ${pad(parts.length)}</span><select id="section-picker" aria-label="${L('Lesson section','Розділ уроку')}">${parts.map(([id,en,uk],j)=>`<option value="${unitLink12(i,id,page)}" ${j===index?'selected':''}>${j===index&&id==='studio'?label12(tool18()):L(en,uk)}</option>`).join('')}</select>${nmGlyph('angle')}</label>
  ${link(next,nname,after,'next')}</div>
+ ${lessonTools20(i,here12)}
  <div class="track12">${parts.map((part,j)=>`<a href="${unitLink12(i,part[0],page)}" aria-label="${pad(j+1)} · ${label12(part)}" title="${pad(j+1)} · ${label12(part)}" ${j===index?'aria-current="step"':''} class="${j<index?'past12':''}"></a>`).join('')}</div>
  </div>
 `
@@ -275,12 +276,12 @@ function renderStudy(page){
  const toPlan='#syllabus/'+(Math.floor(i/3)+1);
  const plan=L('Study plan','Навчальний план');
  const cross=lab?`<a href="${unitLink12(i,id)}">${nmGlyph('lesson')}${L('Read lesson','До уроку')}</a>`:`<a href="${toPlan}">${nmGlyph('syllabus')}${plan}</a>`;
- const body=bar18(i,id)+partContent12(i,id);
+ const body=partContent12(i,id);
  $('main').innerHTML=`<div class="wrap study lesson-room book12">
  <div class="title12">${pickTopic12(i,page,id==='studio'?'studio/'+tool18()[0]:'')}${topicPin(i)}${lab?'':'<button id="complete" class="mark12" type="button"></button>'}</div>
  ${lessonBar12(i,page)}
- ${lessonTools20(i,id)}
  <div class="reading" data-current12="${id}" role="region" aria-label="${label12(parts[index])}">${id==='overview'?body:`<article>${body}</article>`}</div>
+ ${bar18(i,id)}
  <div class="foot12">${cross}<a href="${url}">${index<parts.length-1?L('Next','Далі')+' · ':''}${next} ${arrowRight}</a></div>
  </div>`;
  document.title=titles[i][lang]+' · '+(id==='theory'?bookTitles13()[bookAt13(i)-1]:label12(parts[index]))+' · Numerics';
@@ -289,6 +290,7 @@ function renderStudy(page){
  $('#section-picker').onchange=e=>location.hash=e.target.value;
  if(!lab)syncDone12(i);
  mountPart12(i,id);
+ mountLesson23(i,id);
  if(id==='studio')save('workshop19.'+i,location.hash);
  save('part12.'+page+'.'+i,id);save('last',i);rememberSpot22(i);
  save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2',chapter:id==='further'&&route()[3]==='3'});save('module12',Math.floor(i/3));
