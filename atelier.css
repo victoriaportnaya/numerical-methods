@@ -93,3 +93,12 @@
 }
 @media(max-width:800px){.theater18 .player18{grid-template-columns:1fr}.atelier18 dialog.theater18{padding:9px}}
 @media(prefers-reduced-motion:reduce){.atelier18 .board18 g{transition:none}}
+.atelier18 .heading18 .pick18{position:relative;margin:0;display:inline-flex;align-items:center;justify-content:space-between;flex:0 1 auto;cursor:pointer;font:550 .9rem/1.25 var(--sans);color:var(--link);background:var(--sheet);border:1px solid var(--edge);border-radius:11px;padding:10px 14px}
+.atelier18 .heading18 .pick18 span{display:flex;align-items:center;gap:15px}
+.atelier18 .heading18 .pick18 b{font-size:1.1rem;line-height:.8;transform:translateY(-2px)}
+.atelier18 .heading18 .pick18 select{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.atelier18 .heading18 .pick18:focus-within{outline:2px solid var(--link);outline-offset:2px}
+@container at (max-width:500px){
+ .atelier18 .heading18{gap:9px;align-items:start;flex-direction:column}
+ .atelier18 .heading18 .pick18{padding:7px 10px;font-size:.84rem}
+}

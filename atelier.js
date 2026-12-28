@@ -14,7 +14,7 @@ function bar18(i,id){
 function studio18(i){
  const part=tool18();
  return `<section class="atelier18" data-page="${part[0]}">
- <div class="heading18"><h2>${part[lang+1]}</h2><select aria-label="${L('Workshop tools','Інструменти майстерні')}" id="tools18">${parts18.map(([t,en,uk])=>`<option value="${url18(i,t)}" ${t===part[0]?'selected':''}>${L(en,uk)}</option>`).join('')}</select></div>
+ <div class="heading18"><h2>${part[lang+1]}</h2><label class="pick18"><span>${L('All tools','Усі інструменти')} <b aria-hidden="true">⌄</b></span><select aria-label="${L('Workshop tools','Інструменти майстерні')}" id="tools18">${parts18.map(([t,en,uk])=>`<option value="${url18(i,t)}" ${t===part[0]?'selected':''}>${L(en,uk)}</option>`).join('')}</select></label></div>
  <div class="view18" id="content18"></div><div class="more18">${parts18.map(([t,en,uk])=>`<a ${part[0]===t?'aria-current="page"':''} href="${url18(i,t)}">${L(en,uk)}</a>`).join('')}</div></section>`
 }
 function mount18(i){

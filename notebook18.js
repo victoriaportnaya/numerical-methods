@@ -48,8 +48,13 @@ function projectsView18(root,i){
  }
  root.innerHTML=`<p>${L('Eight reproducible experiments with synthetic data. Edit the code, run the model and export your work.','Вісім відтворюваних дослідів на синтетичних даних. Редагуйте код, запускайте модель та експортуйте результати.')}</p><div class="cards18">${projects18.map((p,j)=>`<a href="${url18(i,'project')}/${j+1}"><small>${pad(j+1)} · ${p[2].split(' ').join(' / ')}</small><b>${p[lang]} ↗</b><span>${p[3+lang]}</span></a>`).join('')}</div>`
 }
+function prompt18(i){
+ const template=families18[i][1+lang];
+ const question=template.replace(', n = @.', '.').replace('n = @','n').replaceAll('@','n');
+ return question+' '+L('Implement solve(n) for n ∈ {2,…,9}.','Реалізуйте solve(n) для n ∈ {2,…,9}.')
+}
 function notebook18(root,i,project=-1){
- const p=projects18[project],ex=exercise18(i,4),task=p?p[3+lang]+'\n'+p[5+lang]:exercise18(i,'n').q+' '+L('Implement solve(n) for n ∈ {2,…,9}.','Реалізуйте solve(n) для n ∈ {2,…,9}.');
+ const p=projects18[project],ex=exercise18(i,4),task=p?p[3+lang]+'\n'+p[5+lang]:prompt18(i);
  const key='cells18.'+(p?'p'+project:i),base=cells18(i,project),arr=read(key,base);
  const inputs=Array.isArray(arr)&&arr.length&&arr.every(v=>typeof v==='string')?arr.slice(0,16):base;
  let stop=null,ro=null;

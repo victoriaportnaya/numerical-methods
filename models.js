@@ -33,11 +33,11 @@ const trials18=`
 2|10|1|2|10|m|N|What does tenfold accuracy cost?|Скільки коштує десятикратна точність?|For x² with x uniform on [0,1], σ²=4/45. Divide the standard error by m using m² times the samples. A repeated sample path need not follow the theoretical envelope.|Для x² та рівномірного x на [0,1] маємо σ²=4/45. Зменшення стандартної похибки в m разів потребує в m² разів більше спостережень. Окрема траєкторія може відхилятися від теоретичної кривої.
 `.trim().split('\n').map(s=>s.split('|'));
 
-function lorenz18(rho,delta=0,n=3000){
+function lorenz18(rho,delta=0,n=3000,stride=3){
  const f=([x,y,z])=>[10*(y-x),x*(rho-z)-y,x*y-8*z/3],add=(x,k,a)=>x.map((v,i)=>v+k[i]*a),out=[];
  let u=[1+delta,1,1];
  for(let j=0;j<=n;j++){
-  if(j%3===0)out.push(u);
+  if(j%stride===0)out.push(u);
   const a=f(u),b=f(add(u,a,.005)),c=f(add(u,b,.005)),d=f(add(u,c,.01));
   u=u.map((v,i)=>v+.01*(a[i]+2*b[i]+2*c[i]+d[i])/6)
  }

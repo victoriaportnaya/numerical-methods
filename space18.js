@@ -13,7 +13,7 @@ function space18(root,i){
  const one=s=>root.querySelector(s),canvas=one('canvas'),ctx=canvas.getContext('2d'),slider=one('input'),spin=one('[data-spin]');
  function model(){
   const v=+slider.value;one('output').textContent=v;paths=[];patches=[];
-  if(!which)for(let delta of [0,1e-6])paths.push(lorenz18(v,delta,4500).map(([x,y,z])=>[x/32,y/32,(z-26)/32]));
+  if(!which)for(let delta of [0,1e-6])paths.push(lorenz18(v,delta,4500,1).map(([x,y,z])=>[x/32,y/32,(z-26)/32]));
   else if(which===1){
    const P=(x,y)=>[x,y,(x*x+v*y*y)/(v+1)-.41];
    for(let r=-16;r<16;r++)for(let j=-16;j<16;j++)patches.push([[r,j],[r+1,j],[r+1,j+1],[r,j+1]].map(([x,y])=>P(x/18,y/18)));

@@ -10,6 +10,7 @@ function checks(assert,html){
  assert.equal(parts18.length,12);
  for(lang of [0,1])for(let i=0;i<30;i++){
   const t=trials18[i],book=chapters13[i],arg=argumentsByTopic[i];
+  assert(!prompt18(i).includes('n = n')&&!prompt18(i).includes('@'));
   assert.equal(t.length,11);assert.equal(reasons18[i].length,3);assert.equal(extensions18[i].length,5);
   math16(extensions18[i][2]);formula++;
   for(const tex of [book[3],book[5],book[9],...arg.slice(2,5).map(a=>a[2])]){
