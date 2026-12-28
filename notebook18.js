@@ -95,7 +95,7 @@ xs = list(range(2, 10))
 ys = [float(solve(n)) for n in xs]
 ref = [float(reference(n)) for n in xs]
 errors = np.abs(np.array(ys) - ref)
-print("max |error| =", max(errors))
+print("max |solve − NumPy/SciPy| =", max(errors))
 plot(xs, ys, "solve")
 plot(xs, ref, "NumPy / SciPy")`,`for n, y, target, error in zip(xs, ys, ref, errors):
     print(f"{n}    {y:.8g}    {target:.8g}    {error:.2e}")`]
@@ -104,11 +104,15 @@ function checks20(i,standalone=false){
  const expected=Array.from({length:8},(_,k)=>exercise18(i,k+2).value);
  return `import numpy as _np
 import json as _json
+from numbers import Real as _Real
 _expected = ${JSON.stringify(expected)}
 _results = []
 for _n, _expected_y in enumerate(_expected, 2):
     try:
-        _y = float(solve(_n))
+        _value = solve(_n)
+        if isinstance(_value, (bool, _np.bool_)) or not isinstance(_value, _Real):
+            raise TypeError("solve(n) must return one real number")
+        _y = float(_value)
         if not _np.isfinite(_y):
             raise ValueError("NaN / inf")
         _ok = bool(_np.isclose(_y, _expected_y, rtol=1e-6, atol=1e-10))
@@ -149,8 +153,32 @@ function readCells20(text){
  return cells
 }
 
+function rowLabels21(table){
+ const labels=Array.from(table.tHead.rows[0].cells,th=>th.textContent);
+ for(const row of table.tBodies[0].rows){
+  for(const [k,cell] of Array.from(row.cells).entries())cell.dataset.label=labels[k]
+ }
+}
+// Only structure the standard four-column trace. Preserve arbitrary print output verbatim.
+function trace21(host,body){
+ const rows=body.split('\n').map(line=>line.trim().split(/\s+/));
+ if(rows.length!==8||!rows.every((row,k)=>row.length===4&&+row[0]===k+2&&row.every(x=>Number.isFinite(Number(x)))))return false;
+ const container=document.createElement('div');container.className='table20 trace21';
+ const table=document.createElement('table');
+ const header=table.createTHead().insertRow();
+ for(const label of ['n','solve(n)','NumPy / SciPy','|Δ|']){
+  const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th)
+ }
+ const tbody=table.createTBody();
+ for(const row of rows){
+  const tr=tbody.insertRow();
+  for(const x of row)tr.insertCell().textContent=x
+ }
+ rowLabels21(table);container.append(table);host.append(container);
+ return true
+}
 // Never inject Python output or imported notebook contents into the document as markup.
-function output20(host,text,failed,redraws){
+function output20(host,text,failed,redraws,trace=false){
  host.replaceChildren();
  const plots=[],lines=[];
  const block=(tag,body)=>{const el=document.createElement(tag);el.textContent=body;host.append(el);return el};
@@ -175,34 +203,93 @@ function output20(host,text,failed,redraws){
   lines.push(line)
  }
  const body=lines.join('\n').trim();
- if(body)block('pre',body).className=failed?'error20':'plain20';
+ if(body&&!(trace&&!failed&&trace21(host,body)))block('pre',body).className=failed?'error20':'plain20';
  if(!failed&&!plots.length&&!host.children.length)block('small',L('Done · no output','Виконано без виведення'));
  if(!plots.length)return;
  host.insertAdjacentHTML('beforeend',graphBox18());
  const board=host.querySelector('.board18'),box=host.querySelector('.note18');
- const render=()=>chart18(board,{rows:plots,note:L('Move over the plot to inspect values. Use the legend to isolate curves.','Наведіть на графік, щоб побачити значення. Натисніть назву кривої, щоб приховати її.')});
- render();const ro=new ResizeObserver(render);ro.observe(board);redraws.set(host,ro);
- board.onpointermove=board.onpointerdown=e=>{
-  const ax=board.axes18;if(!ax)return;
-  const x=ax.a+(e.clientX-board.getBoundingClientRect().left-ax.l)/(ax.r-ax.l)*(ax.b-ax.a);
-  box.textContent=plots.flatMap(({label,p},k)=>{
-   if(board.hidden18.has(k))return [];
-   const [a,b]=p.reduce((q,r)=>Math.abs(q[0]-x)<Math.abs(r[0]-x)?q:r);
-   return [label+' ('+val16(a)+') = '+val16(b)]
-  }).join('    ·    ')
+ // Use the actual input grid for the eight lesson samples, even on mobile.
+ const sample=plots.every(({p})=>p.length===8&&p.every(([x],j)=>x===j+2));
+ const pair=sample&&plots.length===2&&plots[0].label==='solve'&&plots[1].label==='NumPy / SciPy';
+ const deltas=pair?plots[0].p.map(([,y],k)=>Math.abs(y-plots[1].p[k][1])):[];
+ const note=L('Move over the plot to inspect values. Use the legend to isolate curves.','Наведіть на графік, щоб побачити значення. Натисніть назву кривої, щоб приховати її.');
+ const options={rows:plots,note};
+ if(sample){
+  let cursor=pair&&Math.max(...deltas)>0?deltas.indexOf(Math.max(...deltas)):7;
+  const hint=L('Tap a point or use ← →. Select a label to hide a curve.','Торкніться точки або натисніть ← →. Щоб приховати криву, натисніть її назву.');
+  board.setAttribute('role','slider');board.tabIndex=0;
+  board.setAttribute('aria-label',L('Compare values for n','Порівняння значень для n'));
+  board.setAttribute('aria-valuemin','2');board.setAttribute('aria-valuemax','9');
+  board.classList.add('samples21');
+  const inspect=idx=>{
+   cursor=Math.max(0,Math.min(7,idx));
+   const svg=board.querySelector('svg'),{l,r,t,h}=board.axes18;
+   const x=l+(r-l)*cursor/7;
+   const names=board.nextElementSibling.querySelectorAll('button b');
+   const visible=[];
+   let marker=`<path d="M${x},${t}V${h}" stroke="#e6f5ff" stroke-dasharray="3 4" opacity=".85"/>`;
+   plots.forEach(({label,p},j)=>{
+    const y=String(+p[cursor][1].toPrecision(8)).replace(/-/g,'−');
+    names[j].textContent=y;
+    if(board.hidden18.has(j))return;
+    visible.push(label+' = '+y);
+    const cy=+svg.querySelectorAll('[data-line18="'+j+'"] circle')[cursor].getAttribute('cy');
+    marker+=`<circle cx="${x}" cy="${cy}" r="${7+j}" stroke="${colors18[j%6]}" stroke-width="1.6" fill="none"/>`
+   });
+   svg.querySelector('[data-probe21]')?.remove();
+   svg.insertAdjacentHTML('beforeend',`<g data-probe21="" pointer-events="none">${marker}</g>`);
+   const both=pair&&visible.length===2;
+   const delta=both?' · |Δ| = '+val16(deltas[cursor]):'';
+   const equal=both&&deltas.every(d=>d===0);
+   const readout='n = '+(cursor+2)+delta;
+   board.setAttribute('aria-valuenow',String(cursor+2));
+   board.setAttribute('aria-valuetext',readout+' · '+visible.join(' · '));
+   box.textContent=readout+(equal?L(' · Curves coincide',' · Криві збігаються'):'');
+   const help=document.createElement('small');help.textContent=hint;box.append(help)
+  };
+  Object.assign(options,{xTicks:plots[0].p.map(([n])=>n),axis:'n',onDraw:()=>inspect(cursor)});
+  board.onkeydown=e=>{
+   const next={ArrowLeft:cursor-1,ArrowDown:cursor-1,ArrowRight:cursor+1,ArrowUp:cursor+1,Home:0,End:7}[e.key];
+   if(typeof next==='number'){e.preventDefault();inspect(next)}
+  };
+  board.onpointermove=board.onpointerdown=e=>inspect(Math.round(inputAt(e))-2)
+ }else{
+  board.onpointermove=board.onpointerdown=e=>{
+   const x=inputAt(e);
+   box.textContent=plots.flatMap(({label,p},k)=>{
+    if(board.hidden18.has(k))return [];
+    const [a,b]=p.reduce((q,r)=>Math.abs(q[0]-x)<Math.abs(r[0]-x)?q:r);
+    return [label+' ('+val16(a)+') = '+val16(b)]
+   }).join('    ·    ')
+  }
  }
+ function inputAt(e){
+  const {W,l,r,a,b}=board.axes18,rect=board.querySelector('svg').getBoundingClientRect();
+  if(!rect.width)return a;
+  return a+((e.clientX-rect.left)*W/rect.width-l)/(r-l)*(b-a)
+ }
+ const render=()=>chart18(board,options);
+ render();const ro=new ResizeObserver(render);ro.observe(board);redraws.set(host,ro)
 }
 function result20(root,i,text){
  const marker=text.split('\n').findLast(s=>s.startsWith('__tests20'));
  let data;try{data=JSON.parse(marker.slice(9))}catch{return false}
  if(!Array.isArray(data)||data.length!==8||data.some((r,k)=>!Array.isArray(r)||r[0]!==k+2||!Number.isFinite(r[2])||typeof r[3]!=='boolean'))return false;
  const passed=data.filter(r=>r[3]).length,bad=data.find(r=>!r[3]);
- const head=['n','solve(n)',L('Expected','Еталон'),L('Absolute error','Абс. похибка')];
- const explain=bad?typeof bad[1]==='number'?mark18(exercise18(i,bad[0]),bad[1])[0]?L('Keep full precision until the final result.','Збережіть повну точність до кінцевого результату.'):feedback19(exercise18(i,bad[0]),bad[1]):L('Make sure solve(n) returns a number for every input.','Перевірте, чи solve(n) повертає число для кожного аргументу.'):'';
+ const head=['n','solve(n)',L('Test target','Еталон тесту'),L('|Δ| vs target','|Δ| до еталона')];
+ const hints={
+  NotImplementedError:L('Replace the TODO and raise statement with your algorithm. Return its result.','Замініть TODO і рядок raise своїм алгоритмом. Поверніть результат через return.'),
+  ZeroDivisionError:L('Check the denominator for this input before dividing.','Перевірте знаменник для цього n перед діленням.'),
+  TypeError:L('Check the argument types. Return one real number, not text, a boolean or an array.','Перевірте типи аргументів. Поверніть одне дійсне число замість тексту, логічного значення або масиву.'),
+  ValueError:L('Check the domain of each operation. The result must be finite.','Перевірте область визначення кожної операції. Результат має бути скінченним.'),
+  NameError:L('Define solve(n) and all the names it needs before testing.','Перед перевіркою визначте solve(n) і всі потрібні змінні та функції.')
+ };
+ const explain=bad?typeof bad[1]==='number'?mark18(exercise18(i,bad[0]),bad[1])[0]?L('Keep full precision until the final result.','Збережіть повну точність до кінцевого результату.'):feedback19(exercise18(i,bad[0]),bad[1]):hints[bad[1]]||L('Make sure solve(n) returns a number for every input.','Перевірте, чи solve(n) повертає число для кожного аргументу.'):'';
  const pretty=v=>Number.isFinite(v)?String(+v.toPrecision(10)):String(v);
  root.innerHTML=`<div class="grade20 ${bad?'retry20':'pass20'}"><strong>${bad?'':'✓ '}${passed} / 8 · ${L('Tests passed','Пройдено тестів')}</strong><span>${L('Tolerance','Допуск')} 10⁻¹⁰ + 10⁻⁶ |y|</span></div>
  ${bad?`<div class="tip20">n = ${bad[0]} · ${esc(explain)} <a href="${base19(i,bad[0])}">${L('Walk through this input','Розібрати цей випадок')} →</a></div>`:''}
- <details class="rows20" ${bad?'open':''}><summary>${L('Results for each input','Результати для кожного значення')}</summary><div class="table20"><table><thead><tr>${head.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${data.map(([n,v,w,ok])=>`<tr class="${ok?'':'bad20'}"><th>${ok?'✓':'×'}　${n}</th><td>${esc(pretty(v))}</td><td>${pretty(w)}</td><td>${Number.isFinite(v)?val16(Math.abs(v-w)):'—'}</td></tr>`).join('')}</tbody></table></div></details>`;
+ <details class="rows20" ${bad?'open':''}><summary>${L('Results for each input','Результати для кожного значення')}</summary><p class="target21">${L('Tests use fixed target values. The graph compares solve(n) with NumPy or SciPy. Rounding and solver tolerances can produce small differences.','Тести використовують заздалегідь обчислені еталони. На графіку порівнюємо solve(n) з NumPy або SciPy. Округлення й допуск методу можуть спричинити невеликі розбіжності.')}</p><div class="table20"><table><thead><tr>${head.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${data.map(([n,v,w,ok])=>`<tr class="${ok?'':'bad20'}"><th>${ok?'✓':'×'}　${n}</th><td>${esc(pretty(v))}</td><td>${pretty(w)}</td><td>${Number.isFinite(v)?val16(Math.abs(v-w)):'—'}</td></tr>`).join('')}</tbody></table></div></details>`;
+ rowLabels21(root.querySelector("table"));
  return true
 }
 function notebook18(root,i,project=-1){
@@ -211,7 +298,7 @@ function notebook18(root,i,project=-1){
  const modes=[L('Worked example','Приклад'),L('My solution','Мій розв’язок'),L('Imported file','З файлу')];
  const key=()=>['cells18.','solution20.','import20.'][mode20]+identity;
  const start=route()[4],redraws=new Map();
- let mode20=!p&&start==='exercise'?1:!p&&start==='import'&&read('import20.'+identity,null)?2:0,stop=null,session=null,current=-1,busy=false,runs=0,freshThrough=-1;
+ let mode20=!p&&start==='exercise'?1:!p&&start==='import'&&read('import20.'+identity,null)?2:0,stop=null,session=null,current=-1,busy=false,runs=0,freshThrough=-1,loadedThrough=-1;
  let list,status,grades,undo=null;
  const bases=()=>mode20===2?read('original20.'+identity,['']):cells18(i,project,mode20===1);
  const valid=a=>Array.isArray(a)&&a.length&&a.length<=32&&a.every(s=>typeof s==='string');
@@ -228,12 +315,12 @@ function notebook18(root,i,project=-1){
   one('[data-all]').hidden=on;
   root.classList.toggle('busy20',on)
  }
- function stopKernel(){stop?.();stop=null;session=null;freshThrough=-1;runs=0}
+ function stopKernel(){stop?.();stop=null;session=null;freshThrough=loadedThrough=-1;runs=0}
  function dispose(){stopKernel();redraws.forEach(r=>r.disconnect());redraws.clear()}
- function clearFrom(k){
-  grades.replaceChildren();
+ function clearFrom(k,end=Infinity,resetGrades=true){
+  if(resetGrades)grades.replaceChildren();
   freshThrough=Math.min(freshThrough,k-1);
-  all('.cell20').slice(k).forEach(el=>{
+  all('.cell20').slice(k,end+1).forEach(el=>{
    const out=el.querySelector('.result18');
    redraws.get(out)?.disconnect();redraws.delete(out);
    out.replaceChildren();el.querySelector('output').textContent='';el.classList.remove('running20')
@@ -254,7 +341,7 @@ function notebook18(root,i,project=-1){
    gutter.textContent=Array.from({length:n},(_,j)=>j+1).join('\n');gutter.scrollTop=area.scrollTop
   }
   area.value=code;numberLines();area.onscroll=()=>gutter.scrollTop=area.scrollTop;
-  area.oninput=()=>{numberLines();clearFrom(index);remember();info(L('Edited · run to update results','Код змінено. Запустіть для оновлення результатів.'))};
+  area.oninput=()=>{numberLines();if(index<=loadedThrough)stopKernel();clearFrom(index);remember();info(L('Edited · run to update results','Код змінено. Запустіть для оновлення результатів.'))};
   area.onkeydown=e=>{
    if(busy)return;
    if(e.key==='Enter'&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();execute(index);return}
@@ -291,13 +378,16 @@ function notebook18(root,i,project=-1){
  function execute(last,kind='cell'){
   if(busy)return;
   const codes=values(),boxes=all('.cell20'),check=kind==='test',test=check||(!p&&kind==='all'&&mode20!==2);
-  if(check){
-   last=codes.findLastIndex(c=>/^\s*(?:def\s+solve\s*\(|solve\s*=)/m.test(c));
-   if(last<0)last=codes.length-1
-  }
+  const solver=codes.findLastIndex(c=>/^\s*(?:def\s+solve\s*\(|solve\s*=)/m.test(c));
+  if(check)last=solver<0?codes.length-1:solver;
   if(kind!=='cell')stopKernel();
   let pos=Math.min(last,freshThrough+1);
-  clearFrom(pos);lock(true);
+  // Checking the definition does not change the comparison or trace. Edits already
+  // invalidate all dependent cells. Only the unmodified demo is deterministic on rerun.
+  const demo=kind==='cell'&&!p&&mode20===0&&JSON.stringify(codes)===JSON.stringify(cells18(i));
+  clearFrom(pos,check||demo?last:Infinity,!demo);
+  let failedCell='';
+  lock(true);
   const done=(message,failed=false)=>{
    boxes.forEach(el=>el.classList.remove('running20'));
    current=-1;lock(false);info(message);
@@ -309,10 +399,15 @@ function notebook18(root,i,project=-1){
    if(plot){
     const jump=document.createElement('button');
     jump.textContent=L('View comparison plot ↓','До графіка порівняння ↓');
-    jump.onclick=()=>plot.scrollIntoView({block:'center'});
+    jump.onclick=()=>one('.result18 .board18')?.scrollIntoView({block:'center'});
     grades.querySelector('.grade20').append(jump)
    }
-   done('');
+   if(failedCell){
+    const warning=document.createElement('div');warning.className='tip20 warning21';
+    warning.textContent=failedCell+' · '+L('Tests cover solve(n) only. See the cell error below.','Тести перевіряють лише solve(n). Нижче наведено помилку комірки.');
+    grades.prepend(warning)
+   }
+   done('',!!failedCell);
    if(check||kind==='all')grades.scrollIntoView({block:'nearest'})
   }
   const send=()=>{
@@ -330,11 +425,16 @@ function notebook18(root,i,project=-1){
    if(current===-2){showTest(text);return}
    const el=boxes[current],out=el.querySelector('.result18');
    el.classList.remove('running20');el.querySelector('output').textContent=bad?'!':'['+(++runs)+']';
-   output20(out,text,bad,redraws);
+   output20(out,text,bad,redraws,!p&&mode20!==2&&codes[current]===cells18(i)[2]);
    if(bad){
     const note=text.includes('NotImplementedError')?L('Replace TODO in solve(n) before running.','Замініть TODO у solve(n) перед запуском.'):L('Check cell ','Перевірте комірку ')+(current+1);
+    clearFrom(current+1);
+    if(test&&solver>=0&&current>solver){
+     failedCell=note;pos=last+1;send();return
+    }
     done(note,true);out.scrollIntoView({block:'nearest'});return
    }
+   loadedThrough=Math.max(loadedThrough,pos);
    freshThrough=pos++;
    if(kind==='cell'&&pos>last&&out.getBoundingClientRect().top>innerHeight-70)out.scrollIntoView({block:'nearest'});
    send()
@@ -371,7 +471,7 @@ function notebook18(root,i,project=-1){
     <div class="cells18"></div>
     <div class="line18"><button data-tail20>＋ ${L('Add cell','Додати комірку')}</button>${p?'':`<button data-original>＋ ${L('Add full lesson example','Додати приклад з уроку')}</button>`}</div>
     <details class="guide20"><summary>${L('Keyboard shortcuts, plots and packages','Клавіші, графіки й пакети')}</summary>
-    <small>${L('Shift + Enter runs a cell. Earlier cells run first if needed. Variables stay available until you restart or switch views. Run all and Test solution start from scratch. Tests run through the last definition of solve(n). The first launch downloads about 35 MB.','Shift + Enter запускає комірку. За потреби спершу виконуються попередні. Змінні доступні до перезапуску або зміни розділу. «Запустити все» й «Перевірити розв’язок» запускають Python з нуля. Для тестів виконується код до останнього визначення solve(n) включно. Для першого запуску потрібно завантажити близько 35 МБ.')}</small>
+    <small>${L('Shift + Enter runs a cell. Earlier cells run first if needed. Editing a previously run cell restarts Python on the next run. Run all and Test solution start from scratch. Tests run through the last definition of solve(n). The first launch downloads about 35 MB.','Shift + Enter запускає комірку. За потреби спершу виконуються попередні. Після зміни виконаної комірки Python перезапуститься під час наступного запуску. «Запустити все» й «Перевірити розв’язок» запускають Python з нуля. Для тестів виконується код до останнього визначення solve(n) включно. Для першого запуску потрібно завантажити близько 35 МБ.')}</small>
     <pre>${esc(imports18)}\n\nx = np.linspace(0, 2*np.pi, 100)\nplot(x, np.sin(x), "sin")\nplot(x, np.cos(x), "cos")\nnp.mean(np.sin(x))</pre>
     <small>${L('Use plot(x, y, label) for curves and image(A) for grayscale arrays. The browser includes NumPy and SciPy. Exported notebooks use Matplotlib in Jupyter. Opening a file imports Python cells only.','Для кривих використовуйте plot(x, y, label), для півтонових зображень — image(A). У браузері доступні NumPy та SciPy. Експортовані блокноти використовують Matplotlib у Jupyter. З файлу імпортуються лише комірки Python.')}</small></details></div>`;
   list=one('.cells18');grades=one('.checks20');status=one('.status18');

@@ -112,3 +112,25 @@
 @media(max-width:360px){
  .study .fast20>*{font-size:.69rem}
 }
+
+/* Sampled notebook comparisons */
+.notebook20 .samples21:focus-visible{outline:2px solid #79d9ff;outline-offset:2px;border-radius:8px}
+.notebook20 .samples21 [data-line18="0"] circle{r:3.5px;stroke-width:1}
+.notebook20 .samples21 [data-line18="1"] circle{r:4.7px;stroke:#ffbc7a;stroke-width:1.6;fill:none}
+.notebook20 .samples21+.keys18 button:nth-child(2) i{background:transparent;border:2px solid var(--tone)}
+.notebook20 .samples21~.note18{font-weight:630;color:white}
+.atelier18 .notebook20 .samples21~.note18 small{display:block;font:450 .84rem/1.44 var(--sans);color:#cbdcf5;margin:6px 4px 3px}
+.atelier18 .notebook20 .rows20 .target21{font:450 .87rem/1.5 var(--sans);padding:0 16px 12px;margin:0;color:var(--strong)}
+.notebook20 .warning21{border-left:3px solid #e5686c;background:#d0474910;color:var(--strong)}
+.notebook20 .trace21 thead th{border:0}
+.notebook20 .trace21 tr:nth-child(even){background:#547cc509}
+@container at (max-width:505px){
+ .notebook20 .table20 thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .notebook20 .table20 tbody,.notebook20 .table20 table{display:block}
+ .notebook20 .table20 tbody tr{display:grid;grid-template-columns:max-content minmax(0,1fr);padding:7px 10px;gap:4px 10px;border-top:1px solid var(--edge)}
+ .notebook20 .table20 tbody tr>*{padding:0;border:none;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+ .notebook20 .table20 tbody tr>:first-child{grid-row:1/4;align-self:center;min-width:34px;font-weight:680;text-align:left}
+ .notebook20 .table20 tbody tr>:not(:first-child){grid-column:2;display:flex;justify-content:space-between;gap:6px}
+ .notebook20 .table20 tbody tr>:not(:first-child)::before{content:attr(data-label);text-align:left;font-weight:450;color:var(--label);flex-shrink:0}
+ .notebook20 .table20.trace21 tbody tr>:first-child::before{content:"n = "}
+}

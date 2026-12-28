@@ -6,6 +6,17 @@ const cut=src.lastIndexOf("document.addEventListener('click',e=>");
 assert(cut>0);
 function checks(assert,html){
  let n=0,qa=0,formula=0,routes=0;
+ for(const clientWidth of [245,350,800]){
+  const root={clientWidth,nextElementSibling:{children:[],nextElementSibling:{}}};
+  const xTicks=Array.from({length:8},(_,k)=>k+2);
+  const rows=[{label:'solve',p:xTicks.map(n=>[n,n*1e-17])}];
+  chart18(root,{rows,xTicks,axis:'n'});
+  const ticks=[...root.innerHTML.matchAll(/<text [^>]*>([^<]+)<\/text>/g)].map(m=>m[1]);
+  assert.deepEqual(ticks.slice(-8),xTicks.map(String));
+  assert.equal(new Set(ticks.slice(2,7)).size,5);
+  chart18(root,{rows:[{label:'large',p:[[0,1e25],[1,1e25]]}]});
+  assert(!/NaN|Infinity/.test(root.innerHTML))
+ }
  assert.equal(trials18.length,30);
  assert.equal(parts18.length,13);
  for(lang of [0,1])for(let i=0;i<30;i++){

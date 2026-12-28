@@ -49,10 +49,24 @@ async function run(){
   const grade=async()=>JSON.parse((await cell(checks20(i))).split('__tests20')[1]);
   assert((await grade()).every(row=>row[3]));
   assert.match(await cell(checks20(i,true)),/8 \/ 8/);
+  await cell(`saved_solve = solve
+def solve(n):
+    if n == 5:
+        raise ZeroDivisionError
+    return saved_solve(n)`);
+  const partial=await grade();
+  assert.equal(partial.filter(row=>row[3]).length,7);
+  assert.equal(partial[3][1],'ZeroDivisionError');
+  await cell(`def solve(n):
+    x = saved_solve(n)
+    return [str(x), True, [x], np.array([x]), complex(x), np.nan, np.inf, np.float64(x)][n-2]`);
+  const typed=await grade();
+  assert.deepEqual(typed.slice(0,7).map(row=>row[1]),[...Array(5).fill('TypeError'),'ValueError','ValueError']);
+  assert(typed[7][3]);
   await cell('def solve(n):\n    return None if n == 4 else -123.0');
   const misses=await grade();assert(misses.every(row=>!row[3]));assert.equal(misses[2][1],'TypeError');
   await cell(cells18(i,-1,true)[0]);assert((await grade()).every(row=>row[1]==='NotImplementedError'));
  }
- console.log('30 lessons, 60 PDFs + 60 exercise files, live variable reuse, exceptions, 90 trace values, 240 passing and 480 failing test cases verified.');
+ console.log('30 lessons, 60 PDFs + 60 exercise files, live variable reuse, exceptions, 90 trace values, 240 passing and 480 failing cases, 30 partial failures and 240 return type checks verified.');
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

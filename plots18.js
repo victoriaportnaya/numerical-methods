@@ -9,20 +9,22 @@ function chart18(root,data){
  const W=Math.max(228,root.clientWidth||610),H=Math.min(385,Math.max(255,W*.54));
  const range=j=>pts.reduce(([a,b],p)=>[Math.min(a,p[j]),Math.max(b,p[j])],[Infinity,-Infinity]);
  let [a,b]=range(0),[c,d]=range(1);
- if(a===b){a-=.5;b+=.5}if(c===d){c-=.5;d+=.5}
+ if(a===b){const pad=Math.abs(a)*.1||.5;a-=pad;b+=pad}
+ if(c===d){const pad=Math.abs(c)*.1||.5;c-=pad;d+=pad}
  const l=W<390?64:74,r=W-17,t=34,h=H-46;
  const X=x=>+(l+(r-l)*(x-a)/(b-a)).toFixed(2),Y=y=>+(h-(h-t)*(y-c)/(d-c)).toFixed(2);
- const fmt=(x,gap)=>Math.abs(x)<1e-14?'0':Math.abs(x)>=10000||Math.abs(x)<.001?x.toExponential(1):String(+x.toFixed(Math.max(0,Math.min(10,1-Math.floor(Math.log10(Math.abs(gap)))))));
+ const fmt=(x,gap)=>x===0?'0':Math.abs(x)>=10000||Math.abs(x)<.001?x.toExponential(1):String(+x.toFixed(Math.max(0,Math.min(10,1-Math.floor(Math.log10(Math.abs(gap)))))));
  root.axes18={W,H,l,r,t,h,a,b,c,d};
  let s=`<svg role="img" aria-label="${esc(rows.map(q=>q.label).join(', ')).replaceAll('"','&quot;')}" viewBox="0 0 ${W} ${H}"><text x="${l}" y="19">${esc(yTitle||'y')}</text><text text-anchor="end" x="${r}" y="${H-4}">${esc(axis)}</text>`;
  for(let k=0;k<=4;k++){
   let v=c+(d-c)*k/4,y=Y(v);
-  s+=`<path d="M${l},${y}H${r}" stroke="#344769"/><text x="${l-7}" y="${y+4}" text-anchor="end">${fmt(v,(d-c)/4)}</text>`
+  s+=`<path d="M${l},${y}H${r}" stroke="#344769"/><text x="${l-7}" y="${y+4}" text-anchor="end">${data.xTicks&&Math.abs(v)>=.001&&Math.abs(v)<10000?+v.toPrecision(4):fmt(v,(d-c)/4)}</text>`
  }
  const ticks=W<350?2:W<480?3:W<610?4:6;
- for(let k=0;k<=ticks;k++){
-  let v=a+(b-a)*k/ticks,x=X(v);
-  s+=`<path d="M${x},${t}V${h}" stroke="#344769"/><text x="${x}" y="${h+20}" text-anchor="${k===ticks?'end':!k?'start':'middle'}">${fmt(v,(b-a)/ticks)}</text>`
+ const values=data.xTicks||Array.from({length:ticks+1},(_,k)=>a+(b-a)*k/ticks);
+ for(const [k,v] of values.entries()){
+  const x=X(v);
+  s+=`<path d="M${x},${t}V${h}" stroke="#344769"/><text x="${x}" y="${h+20}" text-anchor="${k===values.length-1?'end':!k?'start':'middle'}">${data.xTicks?v:fmt(v,(b-a)/ticks)}</text>`
  }
  if(c<=0&&d>=0)s+=`<path d="M${l},${Y(0)}H${r}" stroke="#9faece"/>`;
  function point(p,col,size=3){return `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${size}" fill="${col}" stroke="#101c3c" stroke-width="1.4"/>`}
@@ -44,7 +46,8 @@ function chart18(root,data){
    chart18(root,data);keys.children[j].focus({preventScroll:true})
   }
  });
- keys.nextElementSibling.textContent=note
+ keys.nextElementSibling.textContent=note;
+ data.onDraw?.()
 }
 function order18(j){
  let names=['Euler','Heun','RK4'],rows=[];
