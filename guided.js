@@ -143,7 +143,7 @@ function runBoard(i){
    };
    af=requestAnimationFrame(go)
  }
- // Align once on play. Scrolling during a proof remains under the reader's control.
+ // Align on play or when the board returns from fullscreen, never during playback.
  function revealBoard(){
    if(theatre.open)return;
    const pager=$('.pager12'),box=frame.getBoundingClientRect();
@@ -173,7 +173,7 @@ function runBoard(i){
  function restore(){
    if(frame.parentElement!==theatre)return;
    theatre.parentElement.insertBefore(frame,$('.proof-tabs'));
-   normalSize();expand.innerHTML=icon('expand');label(expand,expandText);expand.focus({preventScroll:true})
+   normalSize();expand.innerHTML=icon('expand');label(expand,expandText);expand.focus({preventScroll:true});revealBoard()
  }
  scale.onclick=()=>{
    const mag=scale.textContent==='1×'?1.5:scale.textContent==='1.5×'?2:1;
