@@ -1,0 +1,96 @@
+/* Frequent lesson actions stay in one location on each page. */
+.study.book12 .fast20{display:flex;align-items:stretch;max-width:1110px;gap:4px;margin:0 auto 12px;border-radius:15px;padding:5px;background:var(--panel);box-sizing:border-box}
+.fast20>*{min-width:0;display:flex;flex:1 1 auto;gap:8px;justify-content:center;align-items:center;border-radius:11px;padding:10px 5px;color:var(--link);font:560 .91rem/1.27 var(--sans);letter-spacing:-.018em;cursor:pointer;text-decoration:none}
+.fast20 label{position:relative;flex-grow:0;padding-inline:16px;border:1px solid var(--edge);background:var(--sheet)}
+.fast20 label select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.fast20 em{display:none;font-style:normal}
+.fast20>*:hover,.fast20 label:focus-within{background:var(--sheet);box-shadow:0 0 0 1px var(--edge) inset;text-decoration:none}
+.study .fast20 a[aria-current=page]{background:#2254c9;color:white}
+.fast20 a:focus-visible,.fast20 label:focus-within,.notebook20 textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.study .fast20 svg{flex:none;display:block}
+.study .reading .shortcut18{margin:0 0 10px 6px}
+.study .atelier18 .heading18{padding:0 0 10px;margin:0 0 10px}
+.study .atelier18[data-page=book] .heading18{border:0;margin:0;padding-bottom:4px}
+.atelier18 .sheet20{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:820px;border-radius:16px;margin:18px auto;padding:clamp(16px,3.5cqi,33px);background:var(--sheet);border:1px solid var(--edge)}
+.sheet20>b{font:650 5rem/1 var(--sans);color:#456ef0;letter-spacing:-.065em}
+.atelier18 .sheet20 .pdf20{background:#2254c9;color:#fff;border-radius:9px;padding:10px 14px}
+.notebook20{max-width:960px;margin:0 auto}
+.notebook20 .switch20,.notebook20 .controls20,.notebook20 .fileLine20,.notebook20 .cellHead20,.notebook20 .grade20{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.notebook20 .switch20,.notebook20 .grade20{justify-content:space-between}
+.notebook20 .switch20 .tabs18{margin:6px 0}
+.notebook20 .task20{margin:7px 0 14px;border-left:3px solid #4974dd;padding:4px 0 4px 14px;overflow-wrap:anywhere}
+.notebook20 .task20 b{display:block;font:570 1.03rem/1.42 var(--sans);margin-bottom:4px}
+.notebook20 .task20>div{color:var(--label);font:460 .94rem/1.45 var(--sans)}
+.notebook20 .fileLine20{gap:4px 17px;margin:7px 0 10px}
+.atelier18 .fileLine20 :is(button:not(.zoom-equation,.math-zoom),a){background:none;border:none;color:var(--link);padding:3px 0;min-height:32px;display:inline-flex;align-items:center;font:550 .88rem/1.4 var(--sans)}
+.atelier18 .fileLine20 button:hover{text-decoration:underline}
+.notebook20 .controls20 button:not(.zoom-equation,.math-zoom){min-height:41px}
+.notebook20 .controls20 button[data-stop]{background:#af3545;color:white;border-color:#af3545}
+.atelier18 .notebook20 .status18:not(:empty){padding:9px 14px;font-size:.91rem}
+.notebook20 .cell20{background:var(--sheet);border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin:13px 0;scroll-margin-top:132px}
+.notebook20 .cell20:focus-within,.notebook20 .cell20.running20{border-color:#4c78e0;box-shadow:0 0 0 2px #4c78e020}
+.notebook20 .cellHead20{padding:7px 10px 7px 12px;flex-wrap:nowrap}
+.notebook20 .cellHead20 b{font:590 .93rem/1.33 var(--sans);overflow-wrap:anywhere}
+.notebook20 .cellHead20 output{font:500 .82rem/1.1 var(--mono,monospace);color:var(--link)}
+.notebook20 .cellOps20{display:flex;align-items:center;gap:3px;margin-left:auto;flex-shrink:0}
+.atelier18 .cellHead20 button:not(.zoom-equation,.math-zoom){min-height:32px;width:32px;padding:4px;line-height:1;font-size:1.03rem;border-radius:8px;border-color:transparent;background:var(--panel);color:var(--link)}
+.atelier18 .cellHead20 button[data-run20]:not(.zoom-equation,.math-zoom){flex:none;background:#2254c9;color:white;font-size:13px;padding-left:6px}
+.atelier18 .cellHead20 button:not(.zoom-equation,.math-zoom):hover{border-color:var(--link)}
+.notebook20 .code20{display:flex;background:#111f38;align-items:stretch;position:relative}
+.atelier18 .notebook20 .code20 :is(textarea,pre){display:block;font:450 .94rem/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;padding:14px 13px;letter-spacing:0;text-align:left;white-space:pre;overflow:auto;border:none;border-radius:0;background:transparent;color:#f1f6ff;box-shadow:none;margin:0}
+.atelier18 .notebook20 .code20 pre{user-select:none;position:absolute;width:3.1em;top:0;bottom:0;text-align:right;overflow:hidden;color:#a0b8df;border-right:1px solid #ffffff20;pointer-events:none;padding-inline:5px 10px}
+.atelier18 .notebook20 .code20 textarea{flex:1;min-height:86px;max-height:65vh;margin-left:3.1em;width:calc(100% - 3.1em);resize:vertical;caret-color:#8ee7ff;outline:none}
+.notebook20 .result18:not(:empty){padding:13px 15px;scroll-margin:120px 0 30px;overflow-wrap:anywhere}
+.notebook20 .result18 pre{font:500 .92rem/1.56 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;color:var(--strong);background:none;padding:2px;border-radius:0;margin:0;overflow:auto;white-space:pre}
+.notebook20 .result18 .error20{color:var(--strong);border-left:3px solid #e5686c;background:#d0474910;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notebook20 .night18{margin-top:12px;padding:12px}
+.notebook20 .board18{touch-action:pan-y}
+.notebook20 .keys18 button{overflow-wrap:anywhere;max-width:100%}
+.notebook20 .note18{margin:9px auto 0;text-align:center;color:#d7e6ff;font:470 .88rem/1.42 var(--sans);font-variant-numeric:tabular-nums}
+.notebook20 [data-line18="1"] path{stroke-dasharray:6 5}
+.notebook20 [data-line18="1"] circle{r:2}
+.notebook20 .checks20:not(:empty){background:var(--sheet);border-radius:13px;border:1px solid var(--edge);overflow:hidden;scroll-margin:140px 0 25px}
+.notebook20 .grade20{padding:13px 16px}
+.notebook20 .grade20 span,.notebook20 .tip20{font:490 .9rem/1.4 var(--sans)}
+.notebook20 .grade20.pass20{background:#1aad8920}
+.notebook20 .grade20.retry20{background:#ef923526}
+.notebook20 .tip20{padding:10px 16px}
+.notebook20 .table20{width:100%;overflow:auto}
+.notebook20 table{border-collapse:collapse;width:100%;font:500 .91rem/1.35 var(--sans);font-variant-numeric:tabular-nums;color:var(--strong);margin:0}
+.notebook20 :is(th,td){text-align:right;white-space:nowrap;border-top:1px solid var(--edge);padding:9px clamp(8px,2.1cqi,18px)}
+.notebook20 th:first-child{text-align:left}
+.notebook20 thead{color:var(--label)}
+.notebook20 .bad20{background:#ef923511}
+@media(max-width:970px){
+ .fast20>*{font-size:.85rem;gap:5px}
+ .fast20 label{padding-inline:9px}
+}
+@media(max-width:810px){
+ .fast20 span{display:none}
+ .fast20 em{display:block}
+ .fast20>*{flex:1 1 0%;padding:9px 2px;font-size:.85rem}
+ .fast20 label{flex:0 1 auto;padding-inline:9px}
+}
+@media(max-width:540px){
+ .study.book12 .fast20{gap:2px;margin-bottom:8px;padding:3px;border-radius:12px}
+ .fast20>*{flex-direction:column;gap:3px;padding:6px 1px;font-size:.76rem}
+ .fast20 label{flex:0 1 15%;padding:4px;flex-direction:row}
+ .fast20 svg{width:17px;height:17px}
+}
+@container at (max-width:610px){
+ .notebook20 .switch20{gap:0}
+ .notebook20 .switch20 small{margin:3px 0 7px;font-size:.81rem}
+ .notebook20 .controls20{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .notebook20 .controls20 button:not(.zoom-equation,.math-zoom){font-size:.84rem;padding:7px 5px}
+ .notebook20 .fileLine20{gap:0 12px}
+ .notebook20 .task20{padding-left:10px}
+ .notebook20 .task20 b{font-size:.96rem}
+ .notebook20 .cellHead20{padding:6px;gap:6px}
+ .notebook20 .cellHead20 b{font-size:.84rem}
+ .notebook20 .result18:not(:empty){padding:9px}
+ .notebook20 .result18 .night18{padding:6px}
+ .notebook20 .cellOps20{gap:0}
+ .notebook20 .cellHead20 output{display:none}
+ .notebook20 .code20 textarea{font-size:16px}
+ .sheet20>b{display:none}
+}

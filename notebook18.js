@@ -2,11 +2,11 @@ const imports18=`import numpy as np
 from scipy import optimize as opt, linalg as la, integrate, interpolate as itp`;
 const browserPlots18=`import json
 def plot(x,y,label="y"):
-    pts=np.column_stack([np.asarray(list(x)),np.asarray(list(y))])
-    if pts.shape[1]!=2 or not np.isfinite(pts).all():
+    pts=np.column_stack([np.asarray(list(x),dtype=float),np.asarray(list(y),dtype=float)])
+    if not len(pts) or pts.shape[1]!=2 or not np.isfinite(pts).all():
         raise ValueError("Expected finite x, y")
     ids=np.linspace(0,len(pts)-1,min(180,len(pts)),dtype=int)
-    print("__graph18"+json.dumps([str(label)[:45],pts[ids].round(12).tolist()],separators=(',',':')))
+    print("__graph18"+json.dumps([str(label)[:45],pts[ids].tolist()],separators=(',',':')))
 def image(a):
     data=np.clip(np.asarray(a)*255,0,255).astype(np.uint8)
     if data.ndim!=2 or data.shape[0]>120 or data.shape[1]>140:
@@ -22,24 +22,6 @@ def image(a):
     plt.figure()
     plt.imshow(a,cmap="gray",vmin=0,vmax=1)
     plt.axis("off")`;
-function cells18(i,project=-1){
- if(project>=0)return [projects18[project][7]];
- const q=exercise18(i,4);
- return [`def solve(n):
-    return ${q.user}
-
-print(solve(4))`,`def reference(n):
-    return ${q.ref}
-
-xs = list(range(2,10))
-ys = [solve(n) for n in xs]
-ref = [reference(n) for n in xs]
-print("n · solve · NumPy/SciPy")
-for n,a,b in zip(xs,ys,ref):
-    print(n, float(a), float(b))
-plot(xs,ys,"solve")
-plot(xs,ref,"NumPy/SciPy")`]
-}
 function projectsView18(root,i){
  const idx=Number(route()[4])-1,p=projects18[idx];
  if(p){
@@ -53,75 +35,373 @@ function prompt18(i){
  const question=template.replace(', n = @.', '.').replace('n = @','n').replaceAll('@','n');
  return question+' '+L('Implement solve(n) for n ∈ {2,…,9}.','Реалізуйте solve(n) для n ∈ {2,…,9}.')
 }
-function notebook18(root,i,project=-1){
- const p=projects18[project],ex=exercise18(i,4),task=p?p[3+lang]+'\n'+p[5+lang]:prompt18(i);
- const key='cells18.'+(p?'p'+project:i),base=cells18(i,project),arr=read(key,base);
- const inputs=Array.isArray(arr)&&arr.length&&arr.every(v=>typeof v==='string')?arr.slice(0,16):base;
- let stop=null,ro=null;
- root.innerHTML=`${p?'':`<p>${esc(task)}</p>`}
- <div class="line18"><button class="primary18" data-all>▶ ${L('Run all','Запустити все')}</button>${p?'':`<button data-check>${L('Test solve','Перевірити solve')}</button>`}<button data-extra>＋ ${L('Cell','Комірка')}</button><button data-ipynb>↓ .ipynb</button><button data-stop hidden>■ ${L('Stop','Стоп')}</button></div>
- <small>${L('Edits stay in this browser. Each run starts fresh and includes preceding cells. First run downloads about 35 MB. Shift + Enter runs through the current cell.','Зміни зберігаються в цьому браузері. Кожен запуск виконує попередні комірки з нуля. Перший запуск завантажить близько 35 МБ. Shift + Enter виконує код до поточної комірки включно.')}</small>
- <details><summary>NumPy · SciPy · plot(x, y, label) · image(A)</summary><pre>${esc(imports18)}\nplot([0,1,2], [1,2,4], "y")</pre><button data-reset>${L('Restore initial cells','Відновити початкові комірки')}</button>
- ${p?'':`<button data-original>＋ ${L('Add the full lesson example','Додати повний приклад уроку')}</button>`}</details>
- <div class="status18" role="status"></div><div class="result18"></div><div class="cells18"></div>`;
- const q=s=>root.querySelector(s),list=q('.cells18'),status=q('.status18'),res=q('.result18');
- const values=()=>[...list.querySelectorAll('textarea')].map(t=>t.value);
- const persist=()=>save(key,values());
- function add(s){
-  if(values().length>=16)return;
-  const cell=document.createElement('section');
-  cell.innerHTML=`<div class="line18"><b>In [${values().length+1}]</b><button>▶ ${L('Run through here','Виконати до цієї')}</button></div><textarea spellcheck="false" autocapitalize="off" aria-label="Python ${values().length+1}" rows="${Math.max(3,Math.min(15,s.split('\n').length))}"></textarea>`;
-  const area=cell.querySelector('textarea'),n=values().length;area.value=s;area.oninput=persist;
-  area.onkeydown=e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();execute(n)}};
-  cell.querySelector('button').onclick=()=>execute(n);list.append(cell)
- }
- inputs.forEach(add);
- q('[data-reset]').onclick=()=>{if(confirm(L('Replace all edits in this notebook?','Замінити всі зміни у цьому блокноті?'))){close();list.replaceChildren();base.forEach(add);persist();res.replaceChildren();status.textContent=''}};
- q('[data-extra]').onclick=()=>{add('');persist();list.lastElementChild.querySelector('textarea').focus()};
- if(!p)q('[data-original]').onclick=()=>{add(python16[i]);persist()};
- q('[data-ipynb]').onclick=()=>{
-  const cell=(s,markdown=false)=>({cell_type:markdown?'markdown':'code',metadata:{},source:s,...markdown?{}:{outputs:[],execution_count:null}});
-  const nb={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',language:'python',display_name:'Python 3'}},cells:[cell('# '+(p?p[lang]:titles[i][lang])+'\n\n'+task,true),cell(imports18+'\n'+jupyterPlots18),...values().map(s=>cell(s))]};
-  download18(JSON.stringify(nb,null,2),'application/x-ipynb+json','Numerics-'+(p?'Project-'+pad(project+1):pad(i+1))+'.ipynb')
- };
- function close(){stop?.();stop=null;q('[data-stop]').hidden=true;ro?.disconnect()}
- q('[data-stop]').onclick=()=>{close();status.textContent=L('Stopped','Зупинено')};
- q('[data-all]').onclick=()=>execute(values().length-1);
- if(!p)q('[data-check]').onclick=()=>execute(0,true);
- function execute(k,check=false){
-  close();q('[data-stop]').hidden=false;res.replaceChildren();status.textContent=L('Running Python…','Виконання Python…');
-  const expected=Array.from({length:8},(_,j)=>exercise18(i,j+2).value);
-  let code=[imports18,browserPlots18,...values().slice(0,k+1)].join('\n\n');
-  if(check)code+=`\nfor n, expected in enumerate(${JSON.stringify(expected)},2):
-    result = float(solve(n))
-    if not np.isclose(result,expected,rtol=1e-6,atol=1e-10):
-        print("__fail18", n, result, expected)
-        break
-else:
-    print("__pass18")`;
-  stop=runPython16(code,(text,bad)=>{
-   stop=null;q('[data-stop]').hidden=true;
-   status.textContent=bad?L('Python error','Помилка Python'):L('Finished','Виконано');
-   const rows=[],out=[];
-   for(let line of text.split('\n')){
-    try{
-     if(line.startsWith('__graph18')){
-      const [label,pts]=JSON.parse(line.slice(9));if(typeof label==='string'&&rows.length<6&&pts.length&&pts.every(a=>a.length===2&&a.every(Number.isFinite)))rows.push({label,p:pts});continue
-     }
-     if(line.startsWith('__img18')){
-      let [[h,w],data]=JSON.parse(line.slice(7));if(!Number.isInteger(h)||!Number.isInteger(w)||h<1||w<1||h>120||w>140)continue;
-      const a=document.createElement('canvas');a.width=w;a.height=h;let ctx=a.getContext('2d'),im=ctx.createImageData(w,h),z=atob(data);
-      for(let n=0;n<w*h;n++){im.data.fill(z.charCodeAt(n),4*n,4*n+3);im.data[n*4+3]=255}ctx.putImageData(im,0,0);res.append(a);continue
-     }
-     if(check&&!bad&&line==='__pass18'){status.textContent='✓ 8 / 8';continue}
-     if(check&&line.startsWith('__fail18')){let [,n,v,target]=line.split(' ');status.textContent='n = '+n+'   ·   '+v+' ≠ '+target+'. '+ex.hint;continue}
-    }catch{}
-    out.push(line)
+// The two named intermediates match the guided trainer for each topic.
+const formula20=`
+bits = n - 1|gap = 2.0**(-bits)|gap / 2
+value = 2**n|slope = n * 2**(n-1)|abs(2 * slope / value)
+r = n / 2|factor = 0.5 * (1 - 0.5)|r * factor
+parts = 2**n|width = 8 / parts|width / 2
+residual = 1**2 - n|correction = residual / 2|1 - correction
+left = -n|slope = ((16 - n) - left) / 4|-left / slope
+pivot = max(1, n)|below = min(1, n)|below / pivot
+separate = n|reused = 1|separate - reused
+product = (n / 10)**2|eigenvalue = product**0.5|abs(eigenvalue)
+ratio = 2 / 4|previous = ratio**(n - 1)|previous * ratio
+rhs = -n|s2 = rhs / 2|-s2 / 2
+z = (1 + n) - 1|square = 2 * z|square**0.5
+fraction = (1 - 0) / (2 - 0)|change = n - 0|0 + fraction * change
+left = n - 0|change = (0 - n) - left|6 * change / 4
+total = sum([0, 0, n])|count = len([0, 0, n])|total / count
+h = 1 / n|delta = (1 + h)**3 - (1 - h)**3|delta / (2 * h)
+h = 1 / n|excess = n * h**3 / 6|1/3 + excess
+node_squared = 1 / 3|value = n * node_squared|2 * value
+slope = -n * 1|change = 0.2 * slope|1 + change
+predictor = 1 + 1/n|mean_slope = (1 + predictor) / 2|1 + mean_slope/n
+h = 1 / n|v_half = 0 - h * 1 / 2|1 + h * v_half
+delta = n - 1|length = 2 - 0|delta / length
+total = sum([0, 0, 0, n])|neighbors = 4|total / neighbors
+top = 1 - n|bottom = 1 + n|top / bottom
+dot = n * 1 + 0 * 1|norm = (1**2 + 1**2)**0.5|dot / norm
+second = n**2|third = 1**2|(second + third)**0.5
+rr = 1**2 + 1**2|pAp = 1 + n|rr / pAp
+tau = (5**0.5 - 1) / 2|previous = tau**(n - 1)|previous * tau
+curvature = n|exact_step = 1 / curvature|2 * exact_step
+count = n**2|variance = 1 / count|variance**0.5
+`.trim().split('\n').map(line=>line.split('|'));
+function demo20(i){
+ const [first,second,result]=formula20[i],a=first.split(' ')[0],b=second.split(' ')[0];
+ return `def solve(n, trace=False):
+    ${first}
+    ${second}
+    if trace:
+        print("${a} =", ${a})
+        print("${b} =", ${b})
+    return ${result}
+
+print("solve(4) =", solve(4, trace=True))`
+}
+function reference20(i){
+ return `def reference(n):
+    return ${exercise18(i,4).ref}`
+}
+function cells18(i,project=-1,exercise=false){
+ if(project>=0)return [projects18[project][7]];
+ const starter=`def solve(n):
+    # TODO
+    raise NotImplementedError("solve(n)")`;
+ return [exercise?starter:demo20(i),`${reference20(i)}
+
+xs = list(range(2, 10))
+ys = [float(solve(n)) for n in xs]
+ref = [float(reference(n)) for n in xs]
+errors = np.abs(np.array(ys) - ref)
+print("max |error| =", max(errors))
+plot(xs, ys, "solve")
+plot(xs, ref, "NumPy / SciPy")`,`for n, y, target, error in zip(xs, ys, ref, errors):
+    print(f"{n}    {y:.8g}    {target:.8g}    {error:.2e}")`]
+}
+function checks20(i,standalone=false){
+ const expected=Array.from({length:8},(_,k)=>exercise18(i,k+2).value);
+ return `import numpy as _np
+import json as _json
+_expected = ${JSON.stringify(expected)}
+_results = []
+for _n, _expected_y in enumerate(_expected, 2):
+    try:
+        _y = float(solve(_n))
+        if not _np.isfinite(_y):
+            raise ValueError("NaN / inf")
+        _ok = bool(_np.isclose(_y, _expected_y, rtol=1e-6, atol=1e-10))
+        _results.append([_n, _y, _expected_y, _ok])
+    except Exception as _exc:
+        _results.append([_n, type(_exc).__name__, _expected_y, False])
+${standalone?`for _n, _y, _target, _ok in _results:
+    print(_n, _y, _target, "OK" if _ok else "×")
+assert all(row[3] for row in _results)
+print("8 / 8")`:`print("__tests20" + _json.dumps(_results))`}`
+}
+const file20=(i,kind,ext)=>'Numerics-'+pad(i+1)+'-'+(lang?'uk':'en')+(kind?'-'+kind:'')+'.'+ext;
+function notebookFile20(i,codes,project=-1,exercise=false){
+ const p=projects18[project];
+ const md=source=>({cell_type:'markdown',metadata:{},source});
+ const cell=(source,kind)=>({cell_type:'code',metadata:kind?{numerics:kind}:{},source,outputs:[],execution_count:null});
+ const intro=p?p[3+lang]+'\n\n'+p[5+lang]:prompt18(i);
+ const steps=p?'':'\n\n'+checkpoints19(i,4).slice(0,2).map((s,j)=>`${j+1}. ${s.q}`).join('\n');
+ const cells=[md('# '+(p?p[lang]:titles[i][lang])+'\n\n'+intro+(p?'':('\n\n**n = 4**'+steps))+'\n\n'+L('Run the cells in order. Requires NumPy, SciPy and Matplotlib.','Виконайте комірки за порядком. Потрібні NumPy, SciPy та Matplotlib.')),
+ cell(imports18+'\n'+jupyterPlots18,'setup')];
+ codes.forEach((v,j)=>{
+  if(exercise&&j===0)cells.push(md(L('Replace the TODO with your algorithm. Return one finite number.','Замініть TODO власним алгоритмом. Поверніть одне скінченне число.')));
+  if(exercise&&j===1)cells.push(md(L('Compare your result with the library computation.','Зіставте результат з обчисленням за допомогою бібліотеки.')));
+  cells.push(cell(v))
+ });
+ if(!p)cells.push(md('## '+L('Automatic tests','Автоматичні тести')+' · n = 2,…,9'),cell(checks20(i,true),'tests'));
+ return {nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',language:'python',display_name:'Python 3'},numerics:{lesson:i+1,project:project+1}},cells}
+}
+function export20(i,codes,project=-1,exercise=false){
+ const kind=project>=0?'project-'+pad(project+1):exercise?'exercise':'notebook';
+ download18(JSON.stringify(notebookFile20(i,codes,project,exercise),null,2),'application/x-ipynb+json',file20(i,kind,'ipynb'))
+}
+function readCells20(text){
+ const data=JSON.parse(text);
+ if(data.nbformat!==4||!Array.isArray(data.cells))throw Error();
+ const cells=data.cells.filter(c=>c.cell_type==='code'&&!['setup','tests'].includes(c.metadata?.numerics)).map(c=>Array.isArray(c.source)?c.source.join(''):c.source);
+ if(!cells.length||cells.length>32||!cells.every(s=>typeof s==='string'&&s.length<=60000))throw Error();
+ return cells
+}
+
+// Never inject Python output or imported notebook contents into the document as markup.
+function output20(host,text,failed,redraws){
+ host.replaceChildren();
+ const plots=[],lines=[];
+ const block=(tag,body)=>{const el=document.createElement(tag);el.textContent=body;host.append(el);return el};
+ for(const line of text.split('\n')){
+  try{
+   if(line.startsWith('__graph18')){
+    const [label,pts]=JSON.parse(line.slice(9));
+    if(typeof label==='string'&&plots.length<6&&Array.isArray(pts)&&pts.length&&pts.length<=180&&pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<1e300)))plots.push({label:label.slice(0,65),p:pts});
+    continue
    }
-   if(rows.length){res.insertAdjacentHTML('beforeend',graphBox18());const el=res.querySelector('.board18');const redraw=()=>chart18(el,{rows});redraw();ro=new ResizeObserver(redraw);ro.observe(el)}
-   if(out.length){const pre=document.createElement('pre');pre.textContent=out.join('\n');res.append(pre)}
-   if(status.getBoundingClientRect().top<140)status.scrollIntoView({block:'center'})
-  },true)
+   if(line.startsWith('__img18')){
+    const [[h,w],data]=JSON.parse(line.slice(7));
+    if(!Number.isInteger(h)||!Number.isInteger(w)||h<1||w<1||h>120||w>140)continue;
+    const canvas=document.createElement('canvas'),bytes=atob(data);
+    if(bytes.length!==w*h)continue;
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h);
+    for(let j=0;j<w*h;j++){im.data.fill(bytes.charCodeAt(j),4*j,4*j+3);im.data[j*4+3]=255}
+    ctx.putImageData(im,0,0);host.append(canvas);continue
+   }
+  }catch{}
+  lines.push(line)
  }
- return close
+ const body=lines.join('\n').trim();
+ if(body)block('pre',body).className=failed?'error20':'plain20';
+ if(!failed&&!plots.length&&!host.children.length)block('small',L('Done · no output','Виконано без виведення'));
+ if(!plots.length)return;
+ host.insertAdjacentHTML('beforeend',graphBox18());
+ const board=host.querySelector('.board18'),box=host.querySelector('.note18');
+ const render=()=>chart18(board,{rows:plots,note:L('Move over the plot to inspect values. Use the legend to isolate curves.','Наведіть на графік, щоб побачити значення. Натисніть назву кривої, щоб приховати її.')});
+ render();const ro=new ResizeObserver(render);ro.observe(board);redraws.set(host,ro);
+ board.onpointermove=board.onpointerdown=e=>{
+  const ax=board.axes18;if(!ax)return;
+  const x=ax.a+(e.clientX-board.getBoundingClientRect().left-ax.l)/(ax.r-ax.l)*(ax.b-ax.a);
+  box.textContent=plots.flatMap(({label,p},k)=>{
+   if(board.hidden18.has(k))return [];
+   const [a,b]=p.reduce((q,r)=>Math.abs(q[0]-x)<Math.abs(r[0]-x)?q:r);
+   return [label+' ('+val16(a)+') = '+val16(b)]
+  }).join('    ·    ')
+ }
+}
+function result20(root,i,text){
+ const marker=text.split('\n').findLast(s=>s.startsWith('__tests20'));
+ let data;try{data=JSON.parse(marker.slice(9))}catch{return false}
+ if(!Array.isArray(data)||data.length!==8||data.some((r,k)=>!Array.isArray(r)||r[0]!==k+2||!Number.isFinite(r[2])||typeof r[3]!=='boolean'))return false;
+ const passed=data.filter(r=>r[3]).length,bad=data.find(r=>!r[3]);
+ const head=[L('Input','Вхід'),'solve(n)',L('Expected','Очікується'),L('Absolute error','Абс. похибка')];
+ const explain=bad?typeof bad[1]==='number'?mark18(exercise18(i,bad[0]),bad[1])[0]?L('Keep full precision until the final result.','Збережіть повну точність до кінцевого результату.'):feedback19(exercise18(i,bad[0]),bad[1]):L('Make sure solve(n) returns a number for every input.','Перевірте, чи solve(n) повертає число для кожного аргументу.'):'';
+ const pretty=v=>Number.isFinite(v)?String(+v.toPrecision(10)):String(v);
+ root.innerHTML=`<div class="grade20 ${bad?'retry20':'pass20'}"><strong>${bad?'':'✓ '}${passed} / 8 · ${L('Tests passed','Пройдено тестів')}</strong><span>${L('Tolerance','Допуск')} 10⁻¹⁰ + 10⁻⁶ |y|</span></div>
+ ${bad?`<div class="tip20">n = ${bad[0]} · ${esc(explain)} <a href="${base19(i,bad[0])}">${L('Walk through this input','Розібрати цей випадок')} →</a></div>`:''}
+ <div class="table20"><table><thead><tr>${head.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${data.map(([n,v,w,ok])=>`<tr class="${ok?'':'bad20'}"><th>${ok?'✓':'×'}　${n}</th><td>${esc(pretty(v))}</td><td>${pretty(w)}</td><td>${Number.isFinite(v)?val16(Math.abs(v-w)):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+ return true
+}
+function notebook18(root,i,project=-1){
+ const p=projects18[project],identity=p?'p'+project:i;
+ const one=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],values=()=>all('.cells18 textarea').map(t=>t.value);
+ const modes=[L('Worked example','Приклад'),L('My solution','Мій розв’язок'),L('Imported file','З файлу')];
+ const key=()=>['cells18.','solution20.','import20.'][mode20]+identity;
+ const start=route()[4],redraws=new Map();
+ let mode20=!p&&start==='exercise'?1:!p&&start==='import'&&read('import20.'+identity,null)?2:0,stop=null,session=null,current=-1,busy=false,runs=0,freshThrough=-1;
+ let list,status,grades,undo=null;
+ const bases=()=>mode20===2?read('original20.'+identity,['']):cells18(i,project,mode20===1);
+ const valid=a=>Array.isArray(a)&&a.length&&a.length<=32&&a.every(s=>typeof s==='string');
+ const remember=()=>{
+  const a=values();save(key(),a);
+  one('[data-save20]').textContent=JSON.stringify(read(key(),null))===JSON.stringify(a)?L('Saved locally','Збережено в браузері'):L('Storage full. Download your work.','Бракує місця. Завантажте роботу.')
+ };
+ const info=msg=>{status.textContent=msg};
+ function lock(on){
+  busy=on;
+  all('[data-run20],[data-all],[data-check],[data-op20],[data-extra],[data-original],[data-reset],[data-undo20],[data-tail20],[data-import20],[data-tab20]').forEach(btn=>btn.disabled=on);
+  all('.cells18 textarea').forEach(area=>area.readOnly=on);
+  one('[data-stop]').hidden=!on;
+  one('[data-all]').hidden=on;
+  root.classList.toggle('busy20',on)
+ }
+ function stopKernel(){stop?.();stop=null;session=null;freshThrough=-1;runs=0}
+ function dispose(){stopKernel();redraws.forEach(r=>r.disconnect());redraws.clear()}
+ function clearFrom(k){
+  grades.replaceChildren();
+  freshThrough=Math.min(freshThrough,k-1);
+  all('.cell20').slice(k).forEach(el=>{
+   const out=el.querySelector('.result18');
+   redraws.get(out)?.disconnect();redraws.delete(out);
+   out.replaceChildren();el.querySelector('output').textContent='';el.classList.remove('running20')
+  })
+ }
+ function add(code){
+  const index=list.children.length;
+  const box=document.createElement('section');box.className='cell20';
+  const name=!p&&mode20!==2?/def solve\s*\(/.test(code)?L('Algorithm','Алгоритм'):code.includes('plot(xs,')?L('Compare and plot','Порівняння і графік'):code.includes('in zip(xs, ys, ref')?L('Intermediate results','Проміжні результати'):L('Code','Код'):L('Code','Код');
+  const number=index+1;
+  box.innerHTML=`<div class="cellHead20"><button data-run20 aria-label="${L('Run cell ','Виконати комірку ')+number}" title="Shift + Enter">▶</button><b>${pad(number)}　${name}</b><output></output><div class="cellOps20">${[L('Up','Вище'),L('Down','Нижче'),L('Delete','Видалити')].map((label,j)=>`<button data-op20="${j}" title="${label}" aria-label="${label} · ${number}">${['↑','↓','×'][j]}</button>`).join('')}</div></div>
+  <div class="code20"><pre aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Python ${number}"></textarea></div>
+  <div class="result18" aria-live="polite"></div>`;
+  list.append(box);
+  const area=box.querySelector('textarea'),gutter=box.querySelector('pre');
+  function numberLines(){
+   const n=area.value.split('\n').length;area.rows=Math.min(18,Math.max(3,n));
+   gutter.textContent=Array.from({length:n},(_,j)=>j+1).join('\n');gutter.scrollTop=area.scrollTop
+  }
+  area.value=code;numberLines();area.onscroll=()=>gutter.scrollTop=area.scrollTop;
+  area.oninput=()=>{numberLines();clearFrom(index);remember();info(L('Edited · run to update results','Код змінено. Запустіть для оновлення результатів.'))};
+  area.onkeydown=e=>{
+   if(busy)return;
+   if(e.key==='Enter'&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();execute(index);return}
+   if(e.key==='Enter'&&!e.isComposing){
+    const line=area.value.slice(0,area.selectionStart).split('\n').at(-1);
+    const spaces=line.match(/^\s*/)[0]+(line.trimEnd().endsWith(':')?'    ':'');
+    if(spaces){e.preventDefault();area.setRangeText('\n'+spaces,area.selectionStart,area.selectionEnd,'end');area.oninput()}
+   }
+  };
+  box.querySelector('[data-run20]').onclick=()=>execute(index);
+  box.querySelectorAll('[data-op20]').forEach((b,j)=>b.onclick=()=>{
+   const a=values(),to=index+[-1,1,0][j];
+   if(to<0||to>=a.length)return;
+   undo=a.slice();
+   if(j===2){a.splice(index,1);if(!a.length)a.push('')}
+   else [a[index],a[to]]=[a[to],a[index]];
+   replace(a);remember();all('textarea')[Math.min(a.length-1,to)].focus({preventScroll:true})
+  })
+ }
+ function updateOps(){
+  all('.cell20').forEach((el,j)=>{
+   el.querySelector('[data-op20="0"]').hidden=j===0;
+   el.querySelector('[data-op20="1"]').hidden=j===list.children.length-1
+  });
+  one('[data-undo20]').hidden=!undo
+ }
+ function replace(codes){
+  dispose();list.replaceChildren();grades.replaceChildren();codes.forEach(add);updateOps();info('')
+ }
+ function append(s){
+  if(values().length>=32){info(L('Limit of 32 cells reached.','Досягнуто межі у 32 комірки.'));return}
+  add(s);updateOps();remember();one('.cells18').lastElementChild.querySelector('textarea').focus()
+ }
+ function execute(last,kind='cell'){
+  if(busy)return;
+  const codes=values(),boxes=all('.cell20'),check=kind==='test',test=check||(!p&&kind==='all'&&mode20!==2);
+  if(check){
+   last=codes.findLastIndex(c=>/^\s*(?:def\s+solve\s*\(|solve\s*=)/m.test(c));
+   if(last<0)last=codes.length-1
+  }
+  if(kind!=='cell')stopKernel();
+  let pos=Math.min(last,freshThrough+1);
+  clearFrom(pos);lock(true);
+  const done=(message,failed=false)=>{
+   boxes.forEach(el=>el.classList.remove('running20'));
+   current=-1;lock(false);info(message);
+   if(failed)stopKernel()
+  };
+  function showTest(text){
+   if(!result20(grades,i,text)){grades.textContent=text.slice(-1200);done(L('Tests could not run','Не вдалося запустити тести'),true);return}
+   const plot=one('.result18 .board18');
+   if(plot){
+    const jump=document.createElement('button');
+    jump.textContent=L('View comparison plot ↓','До графіка порівняння ↓');
+    jump.onclick=()=>plot.scrollIntoView({block:'center'});
+    grades.querySelector('.grade20').append(jump)
+   }
+   done('');
+   if(check||kind==='all')grades.scrollIntoView({block:'nearest'})
+  }
+  const send=()=>{
+   if(pos>last){
+    if(!test){done(L('Done','Виконано')+' · '+(last+1));return}
+    current=-2;info(L('Testing 8 inputs…','Перевіряємо 8 значень…'));session.run(checks20(i),'tests');return
+   }
+   current=pos;
+   boxes[pos].classList.add('running20');
+   info(L('Running cell ','Виконується комірка ')+(pos+1)+' / '+codes.length+'…');
+   session.run(codes[pos],pos+1)
+  };
+  const receive=(text,bad)=>{
+   if(current===-1){send();return}
+   if(current===-2){showTest(text);return}
+   const el=boxes[current],out=el.querySelector('.result18');
+   el.classList.remove('running20');el.querySelector('output').textContent=bad?'!':'['+(++runs)+']';
+   output20(out,text,bad,redraws);
+   if(bad){
+    const note=text.includes('NotImplementedError')?L('Replace TODO in solve(n) before running.','Замініть TODO у solve(n) перед запуском.'):L('Check cell ','Перевірте комірку ')+(current+1);
+    done(note,true);out.scrollIntoView({block:'nearest'});return
+   }
+   freshThrough=pos++;
+   if(kind==='cell'&&pos>last&&out.getBoundingClientRect().top>innerHeight-70)out.scrollIntoView({block:'nearest'});
+   send()
+  };
+  if(session){session.receive=receive;send();return}
+  info(L('Loading the Python environment…','Завантаження середовища Python…'));
+  session={receive,stage:()=>info(L('Starting NumPy and SciPy…','Запускаємо NumPy та SciPy…'))};
+  stop=runPython16(imports18+'\n'+browserPlots18,(text)=>done(text,true),true,session)
+ }
+ function show(){
+  dispose();undo=null;current=-1;busy=false;
+  const stored=read(key(),null),both=!p&&mode20!==2;
+  const first=mode20===1?L('Write your own solve(n) instead of the TODO. Test it on eight inputs, then plot your results.','Замініть TODO у solve(n) власним кодом. Перевірте його на восьми значеннях і побудуйте графік.'):L('Run all cells to see two intermediate values, a comparison plot and eight tests. Change the formula and run again.','Запустіть усі комірки, щоб побачити два проміжні значення, порівняльний графік і вісім тестів. Змініть формулу й повторіть запуск.');
+  const tabs=modes.map((name,j)=>(p&&j===1)||(j===2&&!read('import20.'+identity,null))?'':`<button data-tab20="${j}" aria-pressed="${j===mode20}">${name}</button>`).join('');
+  root.innerHTML=`<div class="notebook20">
+    <div class="switch20">${!p||tabs.includes('data-tab20="2"')?`<div class="line18 tabs18">${tabs}</div>`:''}<small data-save20>${L('Edits saved in this browser','Зміни зберігаються в браузері')}</small></div>
+    ${both?`<div class="task20"><b>${esc(prompt18(i))}</b><div>${first}</div>
+     ${mode20===1?`<details><summary>${L('Hints for n = 4','Підказки для n = 4')}</summary>${checkpoints19(i,4).slice(0,2).map(s=>`<p>${esc(s.q)} ${esc(s.hint)}</p>`).join('')}<a href="${base19(i,4)}">${L('Practise this calculation','Розібрати обчислення')} →</a></details>`:''}</div>`:''}
+    ${mode20===2?`<div class="task20">${L('Imported code only. Check all cells before running. Only the bundled packages are available.','Імпортовано лише код. Перед запуском перевірте всі комірки. Доступні лише вбудовані пакети.')}</div>`:''}
+    <div class="controls20">
+    <button class="primary18" data-all>▶　${L('Run all','Запустити все')}</button>
+    <button data-stop hidden>■　${L('Stop','Зупинити')}</button>
+    ${p?'':`<button data-check>✓　${L('Test solution','Перевірити розв’язок')}</button>`}
+    <button data-extra>＋ ${L('Cell','Комірка')}</button>
+    <button data-ipynb>↓ ${L('My .ipynb','Мій .ipynb')}</button>
+    </div>
+    <div class="fileLine20">
+     ${p?'':exerciseLink20(i)}
+     <button data-import20>↑ ${L('Open .ipynb','Відкрити .ipynb')}</button><input type="file" accept=".ipynb,application/x-ipynb+json" hidden>
+     <button data-undo20 hidden>↶ ${L('Undo','Скасувати')}</button>
+     <button data-reset>↺ ${L('Reset','Відновити')}</button>
+    </div>
+    <div class="status18" role="status"></div><div class="checks20" aria-live="polite"></div>
+    <div class="cells18"></div>
+    <div class="line18"><button data-tail20>＋ ${L('Add cell','Додати комірку')}</button>${p?'':`<button data-original>＋ ${L('Add full lesson example','Додати приклад з уроку')}</button>`}</div>
+    <details class="guide20"><summary>${L('Keyboard shortcuts, plots and packages','Клавіші, графіки й пакети')}</summary>
+    <small>${L('Shift + Enter runs a cell. Earlier cells run first if needed. Variables stay available until you restart or switch views. Run all and Test solution start from scratch. Tests run through the last definition of solve(n). The first launch downloads about 35 MB.','Shift + Enter запускає комірку. За потреби спершу виконуються попередні. Змінні доступні до перезапуску або зміни розділу. «Запустити все» й «Перевірити розв’язок» запускають Python з нуля. Для тестів виконується код до останнього визначення solve(n) включно. Для першого запуску потрібно завантажити близько 35 МБ.')}</small>
+    <pre>${esc(imports18)}\n\nx = np.linspace(0, 2*np.pi, 100)\nplot(x, np.sin(x), "sin")\nplot(x, np.cos(x), "cos")\nnp.mean(np.sin(x))</pre>
+    <small>${L('Use plot(x, y, label) for curves and image(A) for grayscale arrays. The browser includes NumPy and SciPy. Exported notebooks use Matplotlib in Jupyter. Opening a file imports Python cells only.','Для кривих використовуйте plot(x, y, label), для півтонових зображень — image(A). У браузері доступні NumPy та SciPy. Експортовані блокноти використовують Matplotlib у Jupyter. З файлу імпортуються лише комірки Python.')}</small></details></div>`;
+  list=one('.cells18');grades=one('.checks20');status=one('.status18');
+  replace(valid(stored)?stored:bases());
+  all('[data-tab20]').forEach(b=>b.onclick=()=>{
+   if(+b.dataset.tab20===mode20)return;
+   mode20=+b.dataset.tab20;if(!p)remember19(i,'book',mode20===1?'exercise':mode20===2?'import':'');show()
+  });
+  one('[data-all]').onclick=()=>execute(values().length-1,'all');
+  if(!p)one('[data-check]').onclick=()=>execute(0,'test');
+  one('[data-stop]').onclick=()=>{stopKernel();current=-1;lock(false);all('.running20').forEach(c=>c.classList.remove('running20'));info(L('Stopped','Зупинено'))};
+  one('[data-extra]').onclick=one('[data-tail20]').onclick=()=>{if(!busy)append('')};
+  if(!p)one('[data-original]').onclick=()=>append(python16[i]);
+  one('[data-reset]').onclick=()=>{undo=values();replace(bases());remember()};
+  one('[data-undo20]').onclick=()=>{const prev=undo;undo=null;replace(prev);remember()};
+  one('[data-ipynb]').onclick=()=>export20(i,values(),project);
+  const input=one('input[type=file]');
+  one('[data-import20]').onclick=()=>input.click();
+  input.onchange=async()=>{
+   const file=input.files[0];input.value='';if(!file)return;
+   try{
+    if(file.size>2e6)throw Error();
+    const imported=readCells20(await file.text());
+    if(!input.isConnected||busy)return;
+    if(read('import20.'+identity,null)&&!confirm(L('Replace the previous import?','Замінити попередній імпорт?')))return;
+    save('original20.'+identity,imported);save('import20.'+identity,imported);mode20=2;
+    if(!p)remember19(i,'book','import');
+    show();replace(imported);remember()
+   }catch{info(L('Select a valid .ipynb v4 file of up to 2 MB with 1–32 Python cells.','Виберіть .ipynb версії 4 до 2 МБ із 1–32 комірками Python.'))}
+  }
+ }
+ show();return dispose
 }

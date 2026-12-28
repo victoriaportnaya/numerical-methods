@@ -338,9 +338,9 @@ for n in range(1,1001):
 // frame, whose worker has no network or access to the course's origin.
 let pythonFiles16,scienceFiles18;
 function pythonWorker16(){
- self.onmessage=async({data:{source,files}})=>{
+ self.onmessage=async({data:{source,files,keep}})=>{
   let output='',failed=false;
-  const log=s=>{if(output.length<30000)output+=String(s).slice(0,30000-output.length)+'\n'};
+  const log=s=>{if(output.length<50000)output+=String(s).slice(0,50000-output.length)+'\n'};
   try{
    self.fetch=async path=>{
     const key=String(path.url||path).split('/').pop();
@@ -355,24 +355,39 @@ function pythonWorker16(){
    const py=await self.loadPyodide({indexURL:'https://runtime.invalid/',stdout:log,stderr:log,stdin:()=>undefined});
    if(Object.hasOwn(files,'openblas-0.3.26.zip'))await py.loadPackage(['numpy','scipy'],{messageCallback:()=>{}});
    postMessage({started:true});
+   // A notebook retains one isolated interpreter until reset or navigation.
+   if(keep){
+    self.onmessage=async({data:{code,number}})=>{
+     output='';failed=false;
+     try{
+      py.globals.set('__nm_cell_source',code);
+      py.globals.set('__nm_cell_index',number);
+      await py.runPythonAsync('from pyodide.code import eval_code_async as __nm_run\n__nm_value = await __nm_run(__nm_cell_source, globals=globals(), filename=f"Cell [{__nm_cell_index}]")\nif __nm_value is not None:\n    _ = __nm_value\n    print(repr(_))')
+     }catch(e){failed=true;log(String(e).slice(-1900))}
+     postMessage({output:output.trimEnd(),failed,cell:true})
+    }
+   }
    await py.runPythonAsync(source)
   }catch(e){failed=true;log(String(e).slice(-1800))}
-  postMessage({output:output.trimEnd(),failed})
+  postMessage({output:output.trimEnd(),failed,session:!!keep&&!failed})
  }
 }
 function pythonBridge16(workerFn){
+ let worker;
  window.onmessage=e=>{
-  if(e.source!==parent||!e.data.files)return;
+  if(e.source!==parent||!e.data)return;
+  if(worker&&typeof e.data.code==='string'){worker.postMessage(e.data);return}
+  if(worker||!e.data.files)return;
   const url=URL.createObjectURL(new Blob(['('+workerFn.toString()+')()'],{type:'text/javascript'}));
-  const w=new Worker(url);
+  const w=worker=new Worker(url);
   const end=()=>{w.terminate();URL.revokeObjectURL(url)};
   w.onerror=e=>{parent.postMessage({output:e.message||'Python worker error',failed:true},'*');end()};
-  w.onmessage=({data})=>{parent.postMessage(data,'*');if(!data.started)end()};
+  w.onmessage=({data})=>{parent.postMessage(data,'*');if(!data.started&&!data.session&&!data.cell)end()};
   w.postMessage(e.data)
  };
  parent.postMessage({ready:true},'*')
 }
-function runPython16(source,emit,science=false){
+function runPython16(source,emit,science=false,session=null){
  const frame=document.createElement('iframe');
  let timer,done=false;
  const stop=()=>{done=true;clearTimeout(timer);window.removeEventListener('message',receive);frame.remove()};
@@ -380,9 +395,19 @@ function runPython16(source,emit,science=false){
  const timeout=()=>finish(L('Python timed out. Check the loop bounds.','Час виконання сплив. Перевірте межі циклу.'),true);
  function receive(e){
   if(done||e.source!==frame.contentWindow||!e.data)return;
-  if(e.data.ready)bundle.then(files=>{if(!done)frame.contentWindow.postMessage({source,files},'*')}).catch(()=>{});
-  if(e.data.started){clearTimeout(timer);timer=setTimeout(timeout,science?30000:10000)}
-  if(typeof e.data.output==='string')finish(e.data.output.slice(0,30000),!!e.data.failed)
+  if(e.data.ready)bundle.then(files=>{if(!done)frame.contentWindow.postMessage({source,files,keep:!!session},'*')}).catch(()=>{});
+  if(e.data.started){session?.stage();clearTimeout(timer);timer=setTimeout(timeout,science?30000:10000)}
+  if(typeof e.data.output!=='string')return;
+  if(session&&(e.data.session||e.data.cell)){
+   clearTimeout(timer);
+   if(e.data.session)session.run=(code,number)=>{
+    if(done)return;
+    timer=setTimeout(timeout,30000);
+    frame.contentWindow.postMessage({code,number},'*')
+   };
+   session.receive(e.data.output.slice(0,50000),!!e.data.failed);return
+  }
+  finish(e.data.output.slice(0,30000),!!e.data.failed)
  }
  timer=setTimeout(timeout,science?160000:75000);
  if(!pythonFiles16){

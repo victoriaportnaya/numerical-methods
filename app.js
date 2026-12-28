@@ -279,11 +279,13 @@ function renderStudy(page){
  $('main').innerHTML=`<div class="wrap study lesson-room book12">
  <div class="title12">${pickTopic12(i,page,id==='studio'?'studio/'+tool18()[0]:'')}${topicPin(i)}${lab?'':'<button id="complete" class="mark12" type="button"></button>'}</div>
  ${lessonBar12(i,page)}
+ ${lessonTools20(i,id)}
  <div class="reading" data-current12="${id}" role="region" aria-label="${label12(parts[index])}">${id==='overview'?body:`<article>${body}</article>`}</div>
  <div class="foot12">${cross}<a href="${url}">${index<parts.length-1?L('Next','Далі')+' · ':''}${next} ${arrowRight}</a></div>
  </div>`;
  document.title=titles[i][lang]+' · '+(id==='theory'?bookTitles13()[bookAt13(i)-1]:label12(parts[index]))+' · Numerics';
  $('#choose').onchange=e=>location.hash=e.target.value;
+ $('#tools18').onchange=e=>location.hash=e.target.value;
  $('#section-picker').onchange=e=>location.hash=e.target.value;
  if(!lab)syncDone12(i);
  mountPart12(i,id);

@@ -14,7 +14,7 @@ function chart18(root,data){
  const X=x=>+(l+(r-l)*(x-a)/(b-a)).toFixed(2),Y=y=>+(h-(h-t)*(y-c)/(d-c)).toFixed(2);
  const fmt=(x,gap)=>Math.abs(x)<1e-14?'0':Math.abs(x)>=10000||Math.abs(x)<.001?x.toExponential(1):String(+x.toFixed(Math.max(0,Math.min(10,1-Math.floor(Math.log10(Math.abs(gap)))))));
  root.axes18={W,H,l,r,t,h,a,b,c,d};
- let s=`<svg role="img" aria-label="${esc(rows.map(q=>q.label).join(', '))}" viewBox="0 0 ${W} ${H}"><text x="${l}" y="19">${esc(yTitle||'y')}</text><text text-anchor="end" x="${r}" y="${H-4}">${esc(axis)}</text>`;
+ let s=`<svg role="img" aria-label="${esc(rows.map(q=>q.label).join(', ')).replaceAll('"','&quot;')}" viewBox="0 0 ${W} ${H}"><text x="${l}" y="19">${esc(yTitle||'y')}</text><text text-anchor="end" x="${r}" y="${H-4}">${esc(axis)}</text>`;
  for(let k=0;k<=4;k++){
   let v=c+(d-c)*k/4,y=Y(v);
   s+=`<path d="M${l},${y}H${r}" stroke="#344769"/><text x="${l-7}" y="${y+4}" text-anchor="end">${fmt(v,(d-c)/4)}</text>`
