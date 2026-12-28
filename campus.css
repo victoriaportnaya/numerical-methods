@@ -1529,6 +1529,7 @@ html:has(:is(#labScope,#theatre,#modal)[open]){overflow:hidden}
  .book12 #proof .kicker{display:none}
  .study.lesson-room.book12 .reading .demonstration .claim{max-width:none;margin:0 0 12px}
  .study.lesson-room.book12 #proof .chalk{max-width:760px;margin-inline:auto}
+ .study.lesson-room.book12 #proof>.chalk{max-width:clamp(420px,calc((100dvh - 310px)*1.89),760px)}
  .book12 .algorithm-sheet .procedure .algorithm-tools{margin-top:13px;gap:9px}
  .book12 .algorithm-sheet .stepdeck12{flex-wrap:wrap;gap:7px;margin:17px 0 11px}
  .stepdeck12 button{display:grid;place-items:center;min-width:37px;height:37px;color:var(--copy);background:var(--sheet);border-radius:12px;font:590 .9rem/1.24 var(--sans);border:1px solid var(--edge)}

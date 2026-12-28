@@ -143,10 +143,21 @@ function runBoard(i){
    };
    af=requestAnimationFrame(go)
  }
+ // Align once on play. Scrolling during a proof remains under the reader's control.
+ function revealBoard(){
+   if(theatre.open)return;
+   const pager=$('.pager12'),box=frame.getBoundingClientRect();
+   const top=pager&&getComputedStyle(pager).position==='sticky'
+     ?(parseFloat(getComputedStyle(pager).top)||0)+pager.offsetHeight
+     :Math.max(0,$('.hub-header')?.getBoundingClientRect().bottom||0);
+   if(box.top<top||box.bottom>window.innerHeight){
+     window.scrollBy({top:Math.round(box.top-top-8),behavior:'instant'})
+   }
+ }
  play.onclick=()=>{
    if(playing){changePlay(false);return}
    if(t>=2.999)draw(0,0);
-   expanded=false;labelState();hold=0;last=0;changePlay(true);af=requestAnimationFrame(advance)
+   expanded=false;labelState();revealBoard();hold=0;last=0;changePlay(true);af=requestAnimationFrame(advance)
  };
  $('#motionReset').onclick=()=>{changePlay(false);expanded=false;draw(0);labelState()};
  scrub.oninput=()=>{changePlay(false);expanded=false;draw(+scrub.value);labelState()};
