@@ -336,7 +336,7 @@ for n in range(1,1001):
 
 // Download only on the first Python run. Send the runtime into the opaque
 // frame, whose worker has no network or access to the course's origin.
-let pythonFiles16;
+let pythonFiles16,scienceFiles18;
 function pythonWorker16(){
  self.onmessage=async({data:{source,files}})=>{
   let output='',failed=false;
@@ -353,6 +353,7 @@ function pythonWorker16(){
     importScripts(url);URL.revokeObjectURL(url)
    }
    const py=await self.loadPyodide({indexURL:'https://runtime.invalid/',stdout:log,stderr:log,stdin:()=>undefined});
+   if(Object.hasOwn(files,'openblas-0.3.26.zip'))await py.loadPackage(['numpy','scipy'],{messageCallback:()=>{}});
    postMessage({started:true});
    await py.runPythonAsync(source)
   }catch(e){failed=true;log(String(e).slice(-1800))}
@@ -371,7 +372,7 @@ function pythonBridge16(workerFn){
  };
  parent.postMessage({ready:true},'*')
 }
-function runPython16(source,emit){
+function runPython16(source,emit,science=false){
  const frame=document.createElement('iframe');
  let timer,done=false;
  const stop=()=>{done=true;clearTimeout(timer);window.removeEventListener('message',receive);frame.remove()};
@@ -379,11 +380,11 @@ function runPython16(source,emit){
  const timeout=()=>finish(L('Python timed out. Check the loop bounds.','Час виконання сплив. Перевірте межі циклу.'),true);
  function receive(e){
   if(done||e.source!==frame.contentWindow||!e.data)return;
-  if(e.data.ready)pythonFiles16.then(files=>{if(!done)frame.contentWindow.postMessage({source,files},'*')}).catch(()=>{});
-  if(e.data.started){clearTimeout(timer);timer=setTimeout(timeout,10000)}
+  if(e.data.ready)bundle.then(files=>{if(!done)frame.contentWindow.postMessage({source,files},'*')}).catch(()=>{});
+  if(e.data.started){clearTimeout(timer);timer=setTimeout(timeout,science?30000:10000)}
   if(typeof e.data.output==='string')finish(e.data.output.slice(0,30000),!!e.data.failed)
  }
- timer=setTimeout(timeout,75000);
+ timer=setTimeout(timeout,science?160000:75000);
  if(!pythonFiles16){
   const names=['pyodide.js','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip','pyodide-lock.json'];
   pythonFiles16=Promise.all(names.map(async name=>{
@@ -391,7 +392,21 @@ function runPython16(source,emit){
    return [name,await r.arrayBuffer()]
   })).then(Object.fromEntries).catch(e=>{pythonFiles16=null;throw e})
  }
- pythonFiles16.then(()=>{
+ if(science&&!scienceFiles18){
+  scienceFiles18=pythonFiles16.then(async files=>{
+   const spec=JSON.parse(new TextDecoder().decode(files['pyodide-lock.json'])).packages;
+   const deps=await Promise.all(['numpy','openblas','scipy'].map(async name=>{
+    const {file_name,sha256}=spec[name],r=await fetch('runtime/'+file_name);
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const data=await r.arrayBuffer(),hash=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+    if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==sha256)throw Error('Package verification failed');
+    return [file_name,data]
+   }));
+   return {...files,...Object.fromEntries(deps)}
+  }).catch(e=>{scienceFiles18=null;throw e})
+ }
+ const bundle=science?scienceFiles18:pythonFiles16;
+ bundle.then(()=>{
   if(done)return;
   frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.title='Python';
   frame.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'none'"><script>(${pythonBridge16.toString()})(${pythonWorker16.toString()})<\/script>`;

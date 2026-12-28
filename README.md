@@ -14,3 +14,24 @@ Inter and STIX fonts are bundled with their license files.
 The Python tab uses [Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7) with CPython's standard library. The unmodified assets in runtime/ come from the pyodide npm distribution. See runtime/LICENSE-pyodide.txt and runtime/LICENSE-python.txt. Serve through HTTP(S) for browser fetch and WebAssembly. Code runs locally in a disposable worker inside a sandboxed frame. The first Python run fetches the runtime from this site. There is no package installer.
 
 The geometric derivations use [KaTeX 0.16.22](https://github.com/KaTeX/KaTeX/tree/v0.16.22) and its bundled WOFF2 fonts, distributed under tex/LICENSE.txt. Theory links retain explicit experimental parameters in the URL. Practice progress is stored in localStorage on the current device.
+
+### Майстерня · Workshop
+
+[Майстерня](https://victoriaportnaya.github.io/numerical-methods/#lesson/1/studio/film) відкривається в кожному уроці. Виберіть крок доведення, перетягніть точку, дослідіть граничний випадок та перевірте себе. Для озвучення потрібен голос вибраної мови в браузері. Текст доступний і без озвучення.
+
+Use `#lesson/1/studio/film` through `#lesson/30/studio/film`. Replace `film` with a path below.
+
+| Path | Activity |
+| --- | --- |
+| `compare` | Adjust parameters, test difficult cases, toggle curves and rescale the graph |
+| `order` | Measure convergence of ODE solvers, differences or quadrature |
+| `space` | Rotate the Lorenz system, loss surface or phase portrait |
+| `deep`, `notes` | Study a derivation, proof or limitation and download illustrated PDF notes |
+| `book`, `project` | Edit Python cells, export Jupyter notebooks or explore eight projects |
+| `drill`, `cards`, `test`, `map` | Generate problems, review due cards, take practice exams or trace prerequisites |
+
+The voice track uses browser speech synthesis. PDF pages contain images rendered in the browser. The answer checker and review schedule are local study aids. Oral practice uses self-assessment.
+
+Scientific notebooks load NumPy 2.0.2, SciPy 1.14.1 and OpenBLAS 0.3.26 from the bundled Pyodide 0.27.7 distribution. The browser verifies the files against the checksums in `runtime/pyodide-lock.json`. See the licenses in the wheels and `runtime/LICENSE-openblas.txt`. Use HTTPS or localhost. Runs start with fresh state and execute through the selected cell. Exported notebooks use NumPy, SciPy and Matplotlib. Project data are synthetic.
+
+Run `node tests/workshop.cjs` and `node tests/notebooks.cjs` from the repository root. The latter executes all eight projects and checks 240 numerical answers against independent NumPy and SciPy calculations.

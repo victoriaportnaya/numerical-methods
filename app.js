@@ -111,7 +111,8 @@ const lessonParts12=[
  ['casework','Case study','Кейс','cases'],
  ['experiment','Experiment','Експеримент','lab'],
  ['program','Code','Код','code'],
- ['questions','Problems','Задачі','practice']
+ ['questions','Problems','Задачі','practice'],
+ ['studio','Workshop','Майстерня','explore']
 ];
 const label12=row=>row[lang+1];
 const parts12=page=>page==='lab'?lessonParts12.slice(7,9):lessonParts12;
@@ -219,6 +220,7 @@ function questions12(i){
 function partContent12(i,id){
  const a=lessonText(i);
  switch(id){
+  case 'studio':return studio18(i);
   case 'overview':return lessonOpening(i)+`<div class="bridges16"><a href="${link16(i,'further/2')}">${nmGlyph('lab')}${L('Explore the derivation','Вивести формулу')} →</a><a href="${link16(i,'questions/steps')}">${L('Practice step by step','Практика за кроками')} →</a></div>`;
   case 'theory':return `<section id="theory" class="part">${bookSection13(i,`<h2>${L('Theory','Теорія')}</h2><p class="theory-lead">${a[0]}</p><p>${a[1]}</p>${displayEquation(i,true)}<p>${a[3]}</p>${correction(i)}`)}</section>`;
   case 'further':return `<section id="further" class="part"><h2>${L('Further theory','Поглиблена теорія')}</h2>${explainer14(i)}</section>`;
@@ -241,6 +243,7 @@ function mountPart12(i,id){
    const terms=mountTerms15(i,id),studio=id==='further'&&route()[3]==='2'?bindStudio16(i):()=>{};
    dispose=()=>{studio();terms()};break
   }
+  case 'studio':dispose=mount18(i);break;
   case 'overview':bindOpening();break;
   case 'algorithm':wireAlgorithm(i);wireSteps12(i);break;
   case 'proof':dispose=runBoard(i);break;
@@ -268,9 +271,9 @@ function renderStudy(page){
  const toPlan='#syllabus/'+(Math.floor(i/3)+1);
  const plan=L('Study plan','Навчальний план');
  const cross=lab?`<a href="${unitLink12(i,id)}">${nmGlyph('lesson')}${L('Read lesson','До уроку')}</a>`:`<a href="${toPlan}">${nmGlyph('syllabus')}${plan}</a>`;
- const body=partContent12(i,id);
+ const body=bar18(i,id)+partContent12(i,id);
  $('main').innerHTML=`<div class="wrap study lesson-room book12">
- <div class="title12">${pickTopic12(i,page)}${topicPin(i)}${lab?'':'<button id="complete" class="mark12" type="button"></button>'}</div>
+ <div class="title12">${pickTopic12(i,page,id==='studio'?'studio/'+tool18()[0]:'')}${topicPin(i)}${lab?'':'<button id="complete" class="mark12" type="button"></button>'}</div>
  ${lessonBar12(i,page)}
  <div class="reading" data-current12="${id}" role="region" aria-label="${label12(parts[index])}">${id==='overview'?body:`<article>${body}</article>`}</div>
  <div class="foot12">${cross}<a href="${url}">${index<parts.length-1?L('Next','Далі')+' · ':''}${next} ${arrowRight}</a></div>

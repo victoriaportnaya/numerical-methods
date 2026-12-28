@@ -1,0 +1,95 @@
+/* Workshop uses the course palette, including the reader's night setting. */
+.shortcut18,.atelier18 .heading18,.line18,.more18,.keys18,.buttons18{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.study .reading .shortcut18{grid-column:1/-1;margin:0 0 12px;gap:8px 17px}
+.study .shortcut18 a,.atelier18 a{font:550 .89rem/1.32 var(--sans);color:var(--link);text-decoration:none}
+.study .shortcut18 a:hover,.atelier18 a:hover{text-decoration:underline}
+.study .reading[data-current12=studio] article{width:100%;max-width:none;min-width:0}
+.study .atelier18{font:450 1rem/1.45 var(--sans);color:var(--strong);max-width:100%;min-width:0;container:at / inline-size;letter-spacing:normal;background:var(--panel);border-radius:20px;padding:clamp(13px,2cqi,24px)}
+.atelier18 *{box-sizing:border-box;min-width:0}
+.atelier18 [hidden]{display:none!important}
+.atelier18 .heading18{justify-content:space-between;border-bottom:1px solid var(--edge);padding:0 0 14px;margin:0 0 16px}
+.study.lesson-room .atelier18 .heading18 h2{font:650 clamp(1.25rem,3cqi,1.65rem)/1.2 var(--sans);letter-spacing:-.035em;margin:0}
+.study.lesson-room .atelier18 h3,.theater18 h3{font:600 clamp(1.06rem,2.4cqi,1.37rem)/1.34 var(--sans);letter-spacing:-.023em;color:inherit;margin:9px 0 15px;overflow-wrap:anywhere}
+.study.lesson-room .atelier18 p,.theater18 p{font:400 1.2rem/1.46 var(--serif);color:inherit;margin:13px 0;overflow-wrap:anywhere}
+.atelier18 small,.theater18 small,.study.lesson-room .atelier18 .quiet18{display:block;font:470 .88rem/1.46 var(--sans);color:var(--label);margin:9px 0}
+.atelier18 .line18{margin:10px 0}
+.atelier18 .heading18 select,.atelier18 .view18 select,.atelier18 .view18 input[type=text]{font:530 .93rem/1.35 var(--sans);padding:9px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);color:var(--strong);max-width:100%}
+.atelier18 input[type=text]{width:100%;display:block;margin-top:7px}
+.atelier18 input[type=range]{display:block;accent-color:#4676e9;margin:8px 0 10px;width:100%;height:24px}
+.atelier18 label{font:550 .94rem/1.35 var(--sans);color:var(--strong);display:block;margin:12px 0}
+.atelier18 output{font-weight:650;color:var(--link)}
+.atelier18 button:not(.zoom-equation,.math-zoom),.atelier18 .more18 a{border:1px solid var(--edge);background:var(--sheet);border-radius:10px;min-height:38px;padding:8px 13px;font:550 .91rem/1.3 var(--sans);color:var(--strong);cursor:pointer;white-space:normal}
+.atelier18 button:not(.zoom-equation):is(:hover,:focus-visible),.atelier18 .more18 a:hover{border-color:var(--link)}
+.atelier18 button:disabled{opacity:.5;cursor:default}
+.study .atelier18 .primary18,.atelier18 .more18 a[aria-current],.atelier18 button[aria-pressed=true]:not(.zoom-equation){background:#2254c9;color:#fff;border-color:#2254c9}
+.more18{margin:22px 0 0;padding-top:13px;border-top:1px solid var(--edge);gap:5px}
+.atelier18 .more18 a{color:var(--link);font-size:.82rem;padding:6px 10px;min-height:31px}
+.atelier18 details{border:1px solid var(--edge);padding:11px 14px;margin:10px 0;border-radius:13px;background:var(--card)}
+.atelier18 summary{font:560 1rem/1.4 var(--sans);color:var(--link);cursor:pointer;overflow-wrap:anywhere}
+.atelier18 .read18{max-width:720px;margin:15px auto}
+.atelier18 .split18,.player18{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(255px,1fr);align-items:start;gap:clamp(13px,2.3cqi,28px)}
+.night18,.stage18,.still18,.vector18{color:#eff7ff;background:radial-gradient(ellipse at 10% 0,#203d70,transparent 76%),#0d203e;border-radius:17px;overflow:hidden}
+.night18{padding:10px 10px 14px}
+.stage18,.still18{background:#090f49}
+.vector18{width:134px;margin:10px auto;touch-action:none;cursor:grab}
+.atelier18 .board18{width:100%;touch-action:none;cursor:crosshair}
+.atelier18 .board18 svg,.vector18 svg,.scene18 svg,.still18 svg{width:100%;height:auto;display:block;margin:auto}
+.scene18 text,.still18 text{font:24px CourseSerif,CourseMath,serif}
+.atelier18 .board18 text{font:490 12px Inter,sans-serif;fill:#dbedff;font-variant-numeric:tabular-nums}
+.atelier18 .board18 g{transition:opacity .16s}
+.atelier18 .night18 button,.atelier18 .stage18 button{font-size:.84rem;color:#e4f0ff;background:#284572;border-color:#466597}
+.atelier18 .night18 .keys18 button{color:var(--tone);font-variant-numeric:tabular-nums;min-height:34px;background:#182e51;border:1px solid #ffffff30;display:inline-flex;gap:6px;align-items:center;padding:7px 9px;overflow-wrap:anywhere}
+.keys18 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone)}
+.keys18{gap:5px;justify-content:center;margin-top:6px}
+.atelier18 .night18 .keys18 button:is(:focus-visible,:hover){outline:1px solid var(--tone)}
+.study .atelier18 .night18 .keys18 button[aria-pressed=false]{text-decoration:line-through;color:#b8c5d9;background:transparent}
+.study .atelier18 .night18 .keys18 button[aria-pressed=true]{background:#182e51;color:var(--tone);border-color:#ffffff36}
+.note18:not(:empty){text-align:center;padding:10px 3px 0;font-size:.93rem;overflow-wrap:anywhere}
+.orders18>div{display:flex;justify-content:space-between;overflow:auto;padding:5px 0}
+.atelier18 .buttons18{padding:9px;background:#14295a;gap:6px}
+.atelier18 .buttons18 input{flex:1;min-width:67px;accent-color:#79ddf6;margin:0}
+.atelier18 .buttons18 button{padding:7px 10px;white-space:nowrap}
+.buttons18 svg{width:18px;height:18px}
+.atelier18 dialog.theater18{width:min(1440px,98vw);height:auto;max-height:97dvh;overflow:auto;padding:16px;background:var(--card);color:var(--strong);border:1px solid var(--edge);border-radius:15px}
+.theater18::backdrop{background:#040e27db}
+.theater18 .player18{grid-template-columns:1.8fr 1fr;align-items:center}
+.theater18 .scene18 svg{max-height:calc(94dvh - 135px)}
+.atelier18 .line18.symbols18{justify-content:center;gap:6px;margin:0;padding:6px 9px 11px}
+.atelier18 .stage18 .symbols18 button{font:500 1rem/1.16 CourseSerif,serif;letter-spacing:0;color:var(--c);background:#142561;border:1px solid #889bce66;min-height:34px;padding:5px 10px}
+.atelier18 .stage18 .symbols18 button:is(:hover,:focus){outline:1px solid var(--c);background:#1f336e}
+.scene18 .dim18{opacity:.15}
+.scene18 .lit18{filter:brightness(1.26)}
+.atelier18 .tex18{background:white;color:#0d203e;max-width:100%;overflow:auto;border:1px solid #d9e3fa;border-radius:12px;padding:9px 13px;font-size:1.08rem;margin:10px 0}
+.atelier18 .tex18 .katex-display{margin:5px auto;width:fit-content}
+.atelier18 .map18{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center;margin:18px 0}
+.map18>div{display:grid;gap:8px}
+.atelier18 .map18 div a{padding:15px;border-radius:13px;color:#fff;background:#2155c7}
+.map18>div+div{position:relative}
+.map18>div+div:before{content:'→';position:absolute;top:50%;left:-17px;color:var(--link)}
+.dots18{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-block:15px}
+.atelier18 .dots18 button{padding:4px}
+.atelier18 .dots18 .ok18:not([aria-pressed=true]){background:#d6f4e7;color:#125a3b}
+.cards18{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.atelier18 .cards18 a{border:1px solid var(--edge);background:var(--sheet);border-radius:15px;padding:16px;display:block}
+.cards18 b{display:block;font-size:1.12rem;margin:7px 0}
+.cards18 span{display:block;color:var(--copy);font-size:.94rem;font-weight:440;line-height:1.5}
+.atelier18 .cards18 a:hover{border-color:var(--link);text-decoration:none}
+.cells18 textarea,.atelier18 pre{display:block;padding:15px;background:#101f3b;border:0;color:#e0edff;font:400 .94rem/1.5 var(--mono,monospace);width:100%;max-width:100%;border-radius:13px;overflow:auto;resize:vertical;white-space:pre;tab-size:4;letter-spacing:0}
+.result18 canvas{display:inline-block;width:47%;height:auto;margin-right:2%}
+.status18:not(:empty){color:var(--link);font-weight:570;background:var(--sheet);padding:12px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.atelier18 .night18 canvas{width:100%;height:clamp(268px,52cqi,460px);touch-action:none;cursor:grab;display:block}
+.atelier18 .night18 .line18{justify-content:center}
+@container at (max-width:700px){
+ .atelier18 .split18,.player18{grid-template-columns:1fr}
+ .atelier18 .cards18{grid-template-columns:1fr}
+ .dots18{grid-template-columns:repeat(6,1fr)}
+ .atelier18 .heading18 select{flex:1 0 100%}
+ .atelier18 .map18{grid-template-columns:1fr;gap:12px}
+ .map18>div+div:before{content:'↓';top:-13px;left:50%}
+ .scene18 text,.still18 text{font-size:26px}
+ .atelier18 .night18{padding:6px 4px 11px}
+ .atelier18 .buttons18 input{flex-basis:100%;order:-1}
+ .atelier18 .buttons18{justify-content:center}
+}
+@media(max-width:800px){.theater18 .player18{grid-template-columns:1fr}.atelier18 dialog.theater18{padding:9px}}
+@media(prefers-reduced-motion:reduce){.atelier18 .board18 g{transition:none}}

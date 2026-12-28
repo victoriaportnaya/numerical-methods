@@ -65,6 +65,7 @@ function hubBar(page,toolsNM,toggle,find){
  <div class="nm-scroll">
  ${isLesson?`<div class="backRail12"><a href="#home">${nmGlyph('home')} ${L('Home','Головна')}</a><a href="#syllabus/${section+1}">${nmGlyph('syllabus')} ${L('Plan','План')}</a></div>${rail12(page)}`:''}
  <details class="dock-group" ${isLesson?'':'open'}><summary>${L('Main','Головне')}${nmGlyph('angle')}</summary><div>
+ <a class="nm-section" href="${url18(labTarget,'compare')}">${nmGlyph("explore")}${L("Workshop","Майстерня")}</a>
  <a class="nm-section" href="${isLesson?bookLink13(active):bookResume13()}">${nmGlyph("lesson")}${L("Textbook","Підручник")}</a>
  ${destinations.map(([k,t])=>`<a class="nm-section" href="${k==='lab'?linkLesson(labTarget,'lab'):k==='cases'?caseLink(isLesson?active:nextCase()):isLesson&&['practice','formulas'].includes(k)?linkLesson(active,k):'#'+k}" ${here===k?'aria-current="page"':''}>${nmGlyph(k)}${t}${k==='saved'?`<small data-saved-size>${savedLessons.length}</small>`:''}</a>`).join('')}
  </div></details>
