@@ -871,9 +871,9 @@ function graph14(data,width=650,hidden=new Set()){
  const zoom=i===0||!!band,room=typeof window!=='undefined'&&window.innerHeight||960;
  const natural=Math.round(Math.max(mobile?229:270,Math.min(404,W*(square?.73:.565))))+(zoom?54:0);
  const H=mobile?natural:Math.min(natural,Math.max(square?335:zoom?320:285,room-442));
- const [blue,gold,green,violet]=hues14,white='#f5faff',soft='#bfd5ee',base='#0c1d39';
+ const [blue,gold,green,violet]=hues14,white='#f5faff',soft='#cee1fa',base='#0c1d39';
  const num=t=>Math.round(t*100)/100,round=t=>String(+t.toPrecision(8));
- const fs=small?11.2:mobile?12:13.2;
+ const fs=small?12.5:mobile?13:13.5;
  const text14=(u,v,label,align='middle',color=soft,size=fs,math=false)=>`<text x="${num(u)}" y="${num(v)}" text-anchor="${align}" style="--fg:${color};--fs:${size}px;--ff:${math?'var(--serif,Georgia,serif)':'var(--sans,Arial,sans-serif)'}">${esc(label)}</text>`;
  const stroke=(d,color,sw=1,extra='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
  const point=(u,v,rad,color,attr='')=>`<circle cx="${num(u)}" cy="${num(v)}" r="${rad}" fill="${color}" ${attr}/>`;
@@ -912,7 +912,7 @@ function graph14(data,width=650,hidden=new Set()){
   if(contours)out+=stroke(contours,'#08204a',2.5,'opacity=".36"')+stroke(contours,'#fff',1.3,'opacity=".9"');
   const px=ox+size/2,py=oy+size/2,ty=py+size*.24;
   out+='<g class="callout15">'+stroke('M'+px+' '+(py+u*.5)+'V'+ty,white,1.4);
-  out+=rect(px-45,ty-1,90,27,'#081933',7,.95)+text14(px,ty+17,'u = '+Number(stats[0][1].toPrecision(4)),'middle',white,fs)+'</g>';
+  out+=rect(px-54,ty-1,108,27,'#081933',7,.95)+text14(px,ty+17,'u = '+Number(stats[0][1].toPrecision(4)),'middle',white,fs)+'</g>';
   const sx=ox+size+15;
   for(let k=0;k<120;k++)out+=rect(sx,oy+size*k/120,9,size/120+.4,color(100-100*k/119));
   for(let z of [0,25,50,75,100])out+=text14(sx+14,oy+size*(1-z/100)+4,z,'start');
@@ -929,7 +929,7 @@ function graph14(data,width=650,hidden=new Set()){
  if(c===d){c-=.1;d+=.1}
  if(a===b){a-=.1;b+=.1}
  const padY=(d-c)*.07;c-=padY;d+=padY;
- const l=mobile?(i===23?52:i===9?51:45):60,r=W-(mobile?19:24),t=28,bm=H-(zoom?99:46);
+ const l=mobile?(i===23?57:i===9?54:47):60,r=W-(mobile?21:24),t=28,bm=H-(zoom?99:46);
  if(square){
   const unit=Math.max((b-a)/(r-l),(d-c)/(bm-t)),cx=(a+b)/2,cy=(c+d)/2;
   a=cx-(r-l)*unit/2;b=cx+(r-l)*unit/2;c=cy-(bm-t)*unit/2;d=cy+(bm-t)*unit/2
@@ -980,7 +980,7 @@ function graph14(data,width=650,hidden=new Set()){
  }
  for(const v of yt){
   out+=stroke('M'+l+' '+y(v)+'H'+r,v?'#9bc5fb29':'#9bbce19e',v?.85:1.25);
-  out+=text14(l-9,y(v)+fs*.35,tick(v),'end',soft,tick(v).length>5?fs-1.2:fs)
+  out+=text14(l-9,y(v)+fs*.35,tick(v),'end',soft,fs)
  }
  out+=stroke('M'+l+' '+t+'V'+bm+'H'+r,'#a8c4e661',1);
  out+=text14(l,17,Y,'start',white,fs+3,true)+text14((l+r)/2,bm+37,X,'middle',white,fs+3,true);
@@ -1132,14 +1132,14 @@ function graph14(data,width=650,hidden=new Set()){
  if(zoom){
   const h=stats[0][1],low=band?band[0]:Math.min(2-h,1+Math.floor((focusX-1)/h)*h),high=band?band[1]:low+h;
   const exact=i===0?focusX:i===3?Math.SQRT2:3,tag=i===0?round(focusX):i===3?'√2':'3';
-  const gap=small?39:mobile?46:60,tx=z=>num(gap+(W-2*gap)*(z-low)/(high-low)),ay=H-30;
+  const gap=mobile?49:60,tx=z=>num(gap+(W-2*gap)*(z-low)/(high-low)),ay=H-30;
   const answer=i===0?stats[1][1]:(low+high)/2,cl=i===0?gold:green;
   out+=rect(10,H-56,W-20,51,'#99c1ff',10,.085);
   out+=stroke('M'+gap+' '+ay+'H'+(W-gap),'#a7c0df',1.6);
   out+=stroke('M'+tx(exact)+' '+ay+'H'+tx(answer),gold,4.4);
   for(const limit of [low,high]){
    out+=stroke('M'+tx(limit)+' '+(ay-5)+'v10',cl,2);
-   out+=text14(tx(limit),ay+18,round(limit),'middle',white,small?10.9:fs);
+   out+=text14(tx(limit),ay+18,round(limit),'middle',white,fs);
    probes.push([tx(limit),ay,round(limit),cl,i===0?L('Grid value','Вузол сітки'):L('Endpoint','Кінець відрізка')])
   }
   if(i===0){
@@ -1156,7 +1156,7 @@ function graph14(data,width=650,hidden=new Set()){
    out+=dot(tx(answer),ay,gold,4.1);
    probes.push([tx(answer),ay,round(answer),gold,series[1].name])
   }
-  out+=dot(tx(exact),ay,blue,4.75)+text14(tx(exact),ay-10,tag,'middle',blue,tag.length>=8?Math.min(11.6,fs):fs);
+  out+=dot(tx(exact),ay,blue,4.75)+text14(tx(exact),ay-10,tag,'middle',blue,fs);
   probes.push([tx(exact),ay,round(exact),blue,i===0?L('Input','Вхідне число'):i===3?L('Root','Корінь'):L('Minimizer','Мінімізатор')])
  }
  return out+'</svg>'

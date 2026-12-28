@@ -968,6 +968,21 @@ html:has(:is(#labScope,#theatre,#modal)[open]){overflow:hidden}
 [data-break="20"]>svg.ink.half-line{display:block!important}
 }
 
+@container inkline (width < 21em){
+[data-break="21"]>svg.ink.full-line{display:none!important}
+[data-break="21"]>svg.ink.half-line{display:block!important}
+}
+@container inkline (width < 22em){
+[data-break="22"]>svg.ink.full-line{display:none!important}
+[data-break="22"]>svg.ink.half-line{display:block!important}
+}
+
+/* The opening chart and the proof board each have a fixed SVG viewBox. */
+@container studyspace (max-width:415px){
+ .lesson-room .plate-panel .plate-ink svg text,
+ .lesson-room .chalk .motion-canvas svg text{font-size:28px}
+}
+
 /* Compact layouts depend on the reading column, not on the width behind the rail. */
 .lesson-room #labContent{container:play / inline-size}
 @container studyspace (max-width:1020px){

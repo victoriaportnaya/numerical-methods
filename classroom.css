@@ -53,9 +53,18 @@ html.reading16 .study.lesson-room .reading .part{background:var(--paper);box-sha
 .canvas16 .cap16 button:hover{background:#edf4ff2e}
 .canvas16 .cap16 button svg{height:17px;width:17px}
 .canvas16 :focus-visible{outline-color:#7ddeff}
-.canvas16 .drawing16{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;overflow:hidden}
+.canvas16 .drawing16{container:diagram / inline-size;flex:1;min-height:0;display:flex;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;overflow:hidden}
 .canvas16 .drawing16>svg{width:100%;max-height:310px;display:block;flex:none;overflow:hidden;pointer-events:none;letter-spacing:normal;font-family:var(--sans)}
-.canvas16 .drawing16 text{font-weight:500}
+/* Keep numbers clear of curves and grid lines, including when the diagram
+   is in a narrow side column on a wide screen. */
+.canvas16 .drawing16 text{font-weight:540;paint-order:stroke fill;stroke:#112545;stroke-width:3px;stroke-linejoin:round}
+.canvas16 .drawing16 text:is([font-size="13"],[font-size="14"]){font-size:15px}
+@container diagram (width < 390px){
+ .canvas16 .drawing16 svg text:not([font-size="19"]){font-size:18.5px}
+}
+@container diagram (width < 296px){
+ .canvas16 .drawing16 svg text[font-size]{font-size:20px}
+}
 .canvas16 .readouts16,.report16 .summary16{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:stretch;padding:0 12px}
 .canvas16 .readouts16 span{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 9px 9px;border-radius:10px;background:#92bdf113;border:1px solid transparent}
 .canvas16 .readouts16 span[data-current]{border-color:currentColor;background:#c3daff0e}
@@ -140,7 +149,7 @@ body:has(.big16[open]){overflow:hidden}
 @media (prefers-reduced-motion:no-preference){
  .der16:not([hidden]) .eq16 .katex-html{animation:reveal16 .3s ease-out}
  .readouts16 span{transition:background .2s,border-color .2s}
- @keyframes reveal16{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes reveal16{from{transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 }
 @container (max-width:810px){
  .study .studio16{grid-template-columns:1fr;gap:14px}

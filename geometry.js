@@ -19,7 +19,7 @@ function guidedData16(i,v,k=7,angle=45){
  return d
 }
 function geometry16(i,v,k,angle,j){
- const [A,B,C]=shade16,F='#e3efff',G='#88a8d9',D='#29476d',M='#cbb6ff',pi=Math.PI,abs=Math.abs;
+ const [A,B,C]=shade16,F='#e3efff',G='#a0bfeb',D='#29476d',M='#cbb6ff',pi=Math.PI,abs=Math.abs;
  const {series,stats,line,band,heat}=guidedData16(i,v,k,angle);
  const p=n=>series[n].pts,h=n=>stats[n][1],r=n=>+n.toFixed(3),at=(x,y)=>r(x)+','+r(y);
  let svg='',values=[],legend=[],title='';
@@ -72,12 +72,14 @@ function geometry16(i,v,k,angle,j){
    rows=[['h²',h(0)**2,A],['2ε/h',2e-15/h(0),B],['E',h(0)**2+2e-15/h(0),C]];
    row(['h²','2ε/h','E(h)'],...rows.map(t=>t[1]))
   }
-  const scale=n=>i===6?230+Math.log10(n)*7.7:i===15?100+(Math.log10(n)+32)*7:100+n/Math.max(...rows.map(t=>t[1]))*240;
+  // Reserve a column for scientific notation even at the largest phone label size.
+  const left=106,span=196,base=i===6?left+span/2:left;
+  const scale=n=>base+span*(i===6?Math.log10(n)/30:i===15?(Math.log10(n)+32)/34:n/Math.max(...rows.map(t=>t[1])));
   txt(220,28,i===6||i===15?'log₁₀':i===7?L('Operations','Операції'):L('Same scale','Спільний масштаб'),G);
   rows.forEach(([name,n,c],m)=>{
-   const y=62+m*54,base=i===6?230:100,end=scale(n);
-   txt(85,y+5,name,c,'end');box(98,y-9,248,18,F,.06);
-   box(Math.min(base,end),y-9,Math.abs(end-base),18,c,.72);dot([end,y],c,3.4);txt(428,y+4,val16(n),F,'end',13)
+   const y=62+m*54,end=scale(n);
+   txt(96,y+6,name,c,'end');box(left,y-9,span,18,F,.06);
+   box(Math.min(base,end),y-9,Math.abs(end-base),18,c,.72);dot([end,y],c,3.4);txt(431,y+6,val16(n),F,'end',13)
   })
  }else if(i===2){
   const q=map(0,1,0,1),f=x=>v*x*(1-x);
@@ -93,9 +95,9 @@ function geometry16(i,v,k,angle,j){
    txt(10,y+6,'k='+n,G,'start',13);
    box(66,y-6,322,12,shade16[m],.36);ln([66,y],[388,y],shade16[m],2);
    dot([227,y],B,4);dot([u,y],C,5);
-   txt(66,y+23,val16(a),F,'start',13);txt(388,y+23,val16(b),F,'end',13)
+   txt(66,y+27,val16(a),F,'start',13);txt(388,y+27,val16(b),F,'end',13)
   }
-  txt(210,218,L('Midpoint','Середина'),B,'end');txt(238,218,std?'√2':'x* = 3',C,'start');
+  txt(210,220,L('Midpoint','Середина'),B,'end');txt(238,220,std?'√2':'x* = 3',C,'start');
   const w=band[1]-band[0];row(std?['w','w/2','|m − √2|']:['ρ','w','(w/2)²'],std?w:(Math.sqrt(5)-1)/2,std?w/2:w,std?abs(line-root):w*w/4)
  }else if(i===4||i===5){
   const [[x,y],[z]]=p(2),m=i===4?2*x:(p(1)[1][1]-p(1)[0][1])/(p(1)[1][0]-p(1)[0][0]);
@@ -120,14 +122,14 @@ function geometry16(i,v,k,angle,j){
    svg+=`<ellipse cx="127" cy="112" rx="${rx}" ry="${ry}" fill="${c}" fill-opacity=".045" stroke="${c}" stroke-width="1.7"/>`
   }
   ln([23,112],[239,112],G);ln([127,12],[127,214],G);
-  txt(233,103,'e₁',F);txt(111,18,'e₂',F);
+  txt(233,103,'e₁',F);txt(111,22,'e₂',F);
   for(let n=1;n<Math.min(k,41);n++){const d=power16(v,n,angle);ln(o,P(d.x,d.z),D,1.25)}
   const arc=seq(32,n=>P(Math.cos(phi*n/31),Math.sin(phi*n/31),34));
   path([o,...arc],B,1,B,.28);
   arrow(o,P(u.x,u.z),A,2.6);dot(P(u.x,u.z),A,6);
   arrow(o,P(f.x,f.z),B,3.1);
-  txt(274,43,'A / 4',A,'start',16);txt(274,73,'v₀   '+angle+'°',A,'start',16);
-  txt(274,106,'k = '+k,F,'start',19);txt(274,137,'θ   '+val16(f.angle)+'°',B,'start',16);
+  txt(259,43,'A / 4',A,'start',16);txt(259,73,'v₀   '+angle+'°',A,'start',16);
+  txt(259,106,'k = '+k,F,'start',19);txt(259,137,'θ   '+val16(f.angle)+'°',B,'start',16);
   const series=seq(Math.max(k,15)+1,n=>power16(v,n,angle).R),min=Math.min(3.99,...series);
   const Q=n=>[272+146*n/(series.length-1),163+39*(4-series[n])/(4-min)];
   ln([272,163],[418,163],G,1,'3 4');path(series.map((_,n)=>Q(n)),C,2.3);dot(Q(k),C);
@@ -142,7 +144,7 @@ function geometry16(i,v,k,angle,j){
   const q=map(0,32,-10,10);ln(q(0,0),q(32,0),G);
   graph(q,p(1),B);graph(q,p(2),A);ln(q(v,-10),q(v,10),C,1.4,'3 4');
   dot(q(v,0),C);if(v>1){dot(q(v,h(1)),B);dot(q(v,h(2)),A)}
-  txt(23,19,'x±');txt(419,132,'ρ');txt(104,45,'ρ = 1',G);
+  txt(23,23,'x±');txt(419,132,'ρ');txt(104,45,'ρ = 1',G);
   row(['z±','x₊','x₋'],v>1?v-1:'—',h(1),h(2))
 
  }else if(i===12||i===13||i===14){

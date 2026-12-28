@@ -228,7 +228,7 @@ function plate(i,state){
  if(i===9)c=Math.min(c,3.5);
  if(i===25){c=-1.5;e=1.5}
  if(i===26){c=-.1;e=.75}
- const l=69,r=568,t=24,h=265;
+ const l=i===13?80:69,r=568,t=24,h=265;
  if(d.square&&i!==26){
    const unit=Math.max((b-a)/(r-l),(e-c)/(h-t)),ox=(a+b)/2,oy=(c+e)/2;
    a=ox-unit*(r-l)/2;b=ox+unit*(r-l)/2;c=oy-unit*(h-t)/2;e=oy+unit*(h-t)/2

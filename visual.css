@@ -97,10 +97,8 @@
  #further .sub14 a{font-size:.825rem}
 }
 @media(prefers-reduced-motion:no-preference){
- #labContent .stage14{animation:enter14 .35s ease-out both}
  #labContent .stage14 #chart[data-first14] .curve14{animation:draw14 .78s cubic-bezier(.3,.4,.25,1) both;stroke-dasharray:1 1}
  @keyframes draw14{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
- @keyframes enter14{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
 
 .study.lesson-room #experiment #labScope #labContent .wide-view #chart{width:200%;max-width:none}
