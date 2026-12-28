@@ -14,7 +14,7 @@ menu:'M4 6h16M4 12h16M4 18h16'
 const nmGlyph=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${glyphsNM[k]}"/></svg>`;
 function nextTopic(){const last=read('last',-1);return last>=0&&last<titles.length&&!done.includes(last)?last:titles.findIndex((_,j)=>!done.includes(j))}
 function progressBar(){
- return `<div class="nm-meter"><div><strong>${L('My progress','Мій прогрес')}</strong><span data-course-progress>${done.length} / 30</span></div><div class="nm-track"><b style="width:${100*done.length/30}%"></b></div></div>`
+ return `<button class="statsBtn16" data-progress16>${nmGlyph("layers")} ${L("Review & results","Повторення і результати")}</button><div class="nm-meter"><div><strong>${L('My progress','Мій прогрес')}</strong><span data-course-progress>${done.length} / 30</span></div><div class="nm-track"><b style="width:${100*done.length/30}%"></b></div></div>`
 }
 function syncHubProgress(){
  document.querySelectorAll('[data-course-progress]').forEach(el=>{el.textContent=done.length+' / 30';el.parentNode.nextElementSibling.firstElementChild.style.width=(100*done.length/30)+'%'});
@@ -55,7 +55,7 @@ function hubBar(page,toolsNM,toggle,find){
  return `<div class="nm-dock hub-header${railCollapsed?' rail-off':''}">
  <div class="nm-top">${toggle}<a class="hub-mobile-title" href="#home">${markNM}</a>
  ${page==='home'?`<strong class="top11">${current}</strong>`:`<a class="nm-crumb" href="#home">${L('My dashboard','Мій кабінет')}</a>${nmGlyph('angle')}<strong>${current}${isLesson?' '+pad(active+1):''}</strong>`}
- ${toolsNM}<button id="mobileSearch" aria-label="${find}">${loupe}</button>
+ ${isLesson?`<button type="button" id="read16"></button>`:''}${toolsNM}<button id="mobileSearch"  aria-label="${find}">${loupe}</button>
  <button id="nightMode" aria-pressed="${nightView}">${nmGlyph(nightView?'sun':'moon')}</button>
  <button class="about nm-info" aria-label="${L('Course details','Про курс')}" title="${L('Course details','Про курс')}">${nmGlyph('cap')}</button></div>
  <button id="railShade" tabindex="-1" aria-label="${L('Close menu','Закрити меню')}"></button>

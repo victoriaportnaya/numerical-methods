@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q),pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('nm.'+key))??fallback}catch{return fallback}}
 function save(key,v){try{localStorage.setItem('nm.'+key,JSON.stringify(v))}catch{}}
-let lang=read('lang',1),L=(a,b)=>lang?b:a,done=read('done',[]),solved=read('solved',[]),opened=new Set(),dispose=()=>{},active=0,mode='js',filter=-1;
+let lang=read('lang',1),L=(a,b)=>lang?b:a,done=read('done',[]),solved=read('solved',[]),opened=new Set(),dispose=()=>{},active=0,mode='py',filter=-1;
 const svgs={play:'<path fill="currentColor" stroke="none" d="M6 3v18l15-9z"/>',pause:'<path stroke-width="3.5" d="M8 5v14m8-14v14"/>',expand:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>',shrink:'<path d="M10 4v6H4m10-6v6h6M4 14h6v6m4 0v-6h6"/>',plus:'<path d="M12 3v18M3 12h18"/>',close:'<path d="M5 5l14 14M5 19L19 5"/>',check:'<path d="m4 12 5 5L20 6"/>',menu:'<path d="M2 8h20M2 16h20"/>',rotate:'<path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/>',orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.7" transform="rotate(-32 12 12)"/><circle cx="12" cy="12" r="7.7"/>'};
 const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+svgs[k]+'</svg>',label=(el,t)=>{el.title=t;el.setAttribute('aria-label',t)};
 const route=()=>location.hash.slice(1).split('/');
@@ -12,7 +12,7 @@ function info(){
   <p>${L('How can we solve a problem when an exact formula is unavailable or too costly to evaluate? Work through ten modules to design algorithms, analyze their error and convergence, and test them against known solutions.','Як розв’язати задачу, коли точної формули немає або її обчислення надто складне? У десяти модулях ви навчитеся будувати алгоритми, аналізувати їхні похибки й збіжність та перевіряти результати на відомих розв’язках.')}</p>
   <h3>${L('Prerequisites','Необхідна підготовка')}</h3><p>${L('Linear Algebra II, Multivariate Analysis, Differential Equations.','Лінійна алгебра II, математичний аналіз функцій багатьох змінних, диференціальні рівняння.')}</p>
   <h3>${L('Case studies','Практикум')}</h3><p>${L('Each lesson has a case study with a worked solution, a model you can adjust, and three calculations. Choose the correct answer and solve at least one calculation. The 30 cases are tracked separately from the 90 problems.','У кожному уроці є кейс із розв’язанням, інтерактивною моделлю та трьома розрахунками. Виберіть правильну відповідь і виконайте хоча б один розрахунок. Прогрес у 30 кейсах і 90 задачах обліковується окремо.')}</p>
-  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run JavaScript in your browser or copy the companion scripts into MATLAB. Your progress and code edits stay in this browser. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Прогрес і зміни коду зберігаються в цьому браузері. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
+  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run Python or JavaScript in your browser or copy the companion scripts into MATLAB. Your progress and code edits stay in this browser. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте Python або JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Прогрес і зміни коду зберігаються в цьому браузері. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
   <p>${L('Additional topics follow the syllabus of Jeffrey R. Chasnov’s','Додаткові теми дібрано за програмою курсу Джеффрі Р. Часнова')} <a class="under" target="_blank" rel="noopener" href="https://www.coursera.org/learn/numerical-methods-engineers">Numerical Methods for Engineers</a> (HKUST, Coursera). ${L('This course is independent.','Це незалежний курс.')}</p>`;
   $('#modal').showModal()
 }
@@ -102,7 +102,7 @@ function home(){
 
 // Individual lesson and reference routes. Only the selected part mounts its controls.
 const lessonParts12=[
- ['overview','Overview','Огляд','home'],
+ ['overview','Intuition','Інтуїція','home'],
  ['theory','Textbook','Підручник','lesson'],
  ['further','Further theory','Поглиблена теорія','lessons'],
  ['algorithm','Algorithm','Алгоритм','steps'],
@@ -135,10 +135,12 @@ function pickTopic12(i,page,id=''){
 function stepLink12(i,page,index,direction){
  const list=parts12(page),part=list[index+direction];
  if(page==='lesson'&&list[index][0]==='further'){
+  if(route()[3]==='3'&&direction===-1)return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')];
+  if(route()[3]==='2'&&direction===1)return [unitLink12(i,'further')+'/3',L('Analysis & limits','Аналіз і межі')];
   if(route()[3]==='2'&&direction===-1)return [unitLink12(i,'further'),L('Foundations','Теорія методу')];
-  if(route()[3]!=='2'&&direction===1)return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')]
+  if(!['2','3'].includes(route()[3])&&direction===1)return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')]
  }
- if(page==='lesson'&&direction<0&&part?.[0]==='further')return [unitLink12(i,'further')+'/2',L('From graph to formula','Від графіка до формули')];
+ if(page==='lesson'&&direction<0&&part?.[0]==='further')return [unitLink12(i,'further')+'/3',L('Analysis & limits','Аналіз і межі')];
  if(page==='lesson'&&list[index][0]==='theory'){
   const nextPage=bookAt13(i)+direction;
   if(nextPage>0&&nextPage<=6)return [bookLink13(i,nextPage),bookTitles13()[nextPage-1]];
@@ -207,8 +209,9 @@ function stepDeck12(steps){
  <button type="button" data-next12 aria-label="${L('Next step','Наступний крок')}">${nmGlyph('angle')}</button></div>`
 }
 function questions12(i){
- const a=lessonText(i),choices=[L('Calculate','Обчислення'),L('Application','Застосування'),L('Reasoning','Міркування')],at=read('tasks12.'+i,0);
- const sets=[exerciseBox(i,a[5],a[6],a[7]),application(i),`<p>${a[8]}</p>${detailedSolution(i,2)}`];
+ const a=lessonText(i),choices=[L('1 · Calculate','1 · Обчислити'),L('2 · Apply','2 · Застосувати'),L('3 · Prove','3 · Обґрунтувати'),L('Step practice','За кроками')];
+ const which=route()[3],at=which==='steps'?3:which==='solo'?0:Math.min(3,read('tasks12.'+i,0));
+ const sets=[exerciseBox(i,a[5],a[6],a[7]),application(i),`<p>${a[8]}</p>${detailedSolution(i,2)}`,practice16(i)];
  return `<section class="part questions" id="questions-${i}"><h2>${L('Problems','Задачі')}</h2>
  ${subNav12('tasks12',choices,at,L('Problem type','Тип задачі'))}
  ${sets.map((s,k)=>`<div data-view12="tasks12" ${at!==k?'hidden':''}>${s}</div>`).join('')}</section>`
@@ -216,7 +219,7 @@ function questions12(i){
 function partContent12(i,id){
  const a=lessonText(i);
  switch(id){
-  case 'overview':return lessonOpening(i);
+  case 'overview':return lessonOpening(i)+`<div class="bridges16"><a href="${link16(i,'further/2')}">${nmGlyph('lab')}${L('Explore the derivation','Вивести формулу')} →</a><a href="${link16(i,'questions/steps')}">${L('Practice step by step','Практика за кроками')} →</a></div>`;
   case 'theory':return `<section id="theory" class="part">${bookSection13(i,`<h2>${L('Theory','Теорія')}</h2><p class="theory-lead">${a[0]}</p><p>${a[1]}</p>${displayEquation(i,true)}<p>${a[3]}</p>${correction(i)}`)}</section>`;
   case 'further':return `<section id="further" class="part"><h2>${L('Further theory','Поглиблена теорія')}</h2>${explainer14(i)}</section>`;
   case 'proof':return blackboard(i);
@@ -234,14 +237,17 @@ function partContent12(i,id){
 function mountPart12(i,id){
  setupLesson(i);wireTabs12(i);
  switch(id){
-  case 'theory':case 'further':case 'example':dispose=mountTerms15(i,id);break;
+  case 'theory':case 'further':case 'example':{
+   const terms=mountTerms15(i,id),studio=id==='further'&&route()[3]==='2'?bindStudio16(i):()=>{};
+   dispose=()=>{studio();terms()};break
+  }
   case 'overview':bindOpening();break;
   case 'algorithm':wireAlgorithm(i);wireSteps12(i);break;
   case 'proof':dispose=runBoard(i);break;
   case 'casework':wireField(i);break;
   case 'experiment':dispose=attachPlot(i);break;
   case 'program':dispose=attachEditor(i);break;
-  case 'questions':wireProblems();break
+  case 'questions':wireProblems();wireChecks16(i);break
  }
 }
 function syncDone12(i){
@@ -275,11 +281,11 @@ function renderStudy(page){
  if(!lab)syncDone12(i);
  mountPart12(i,id);
  save('part12.'+page+'.'+i,id);save('last',i);
- save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2'});save('module12',Math.floor(i/3));
+ save('lastView12',{i,page,id,detail:id==='further'&&route()[3]==='2',chapter:id==='further'&&route()[3]==='3'});save('module12',Math.floor(i/3));
 }
 function resume12(i){
  const item=read('lastView12',null);
- return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))+(item?.i===i&&item.detail?'/2':'')
+ return item?.i===i&&item.page==='lab'?unitLink12(i,restorePart12(i,'lab',item.id),'lab'):unitLink12(i,restorePart12(i,'lesson'))+(item?.i===i&&item.chapter?'/3':item?.i===i&&item.detail?'/2':'')
 }
 function singleTopic12(i,page,content){
  const prev=i>0?linkLesson(i-1,page):'#syllabus',next=i<29?linkLesson(i+1,page):'#syllabus';
@@ -299,7 +305,7 @@ function library12(page){
  <details class="formcase11"><summary>${nmGlyph('cases')} ${esc(fieldCases[i][0][lang])} ${nmGlyph('angle')}</summary>${mathBlock(fieldCases[i][8])}<a href="${caseLink(i)}">${L('Solve the case','Розв’язати кейс')} ${arrowRight}</a></details></section>`;
  $('main').innerHTML=singleTopic12(i,page,content);
  $('#choose').onchange=e=>location.hash=e.target.value;
- if(practice){wireTabs12(i);wireProblems()}else $('#lookup12').onclick=()=>quickSearch('formulas');
+ if(practice){wireTabs12(i);wireProblems();wireChecks16(i)}else $('#lookup12').onclick=()=>quickSearch('formulas');
  save(page+'.topic12',i);setupLesson(i);
  document.title=titles[i][lang]+' · '+L(practice?'Problems':'Formulas',practice?'Задачі':'Формули')+' · Numerics'
 }
@@ -402,7 +408,7 @@ function render(keep=false){
    dispose=mountSurface($('.surface'));wireProgress11();
    $('#showSurface').onclick=()=>{$('.surface [data-expand]').click();$('.surface canvas').focus()}
  }
- bindTopicPins();
+ bindTopicPins();bindRoom16(common);
  if(!keep){
    const main=$('main');main.setAttribute('tabindex','-1');
    if(area)main.focus?.({preventScroll:true});
@@ -422,6 +428,6 @@ document.addEventListener('keydown',ev=>{
    const link=$(ev.key==='ArrowLeft'?'.pager12 .prev12':'.pager12 .next12');
    if(link){ev.preventDefault();link.click();return}
  }
- if(ev.key==='Escape')hideMenu(true);if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&!$('#modal').open&&!['TEXTAREA','INPUT'].includes(ev.target.tagName)){ev.preventDefault();quickSearch()}});
+ if(ev.key==='Escape'&&reading16&&$('#read16')&&!document.querySelector('dialog[open]')&&!ev.defaultPrevented)$('#read16').click();if(ev.key==='Escape')hideMenu(true);if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&!$('#modal').open&&!['TEXTAREA','INPUT'].includes(ev.target.tagName)){ev.preventDefault();quickSearch()}});
 window.addEventListener('hashchange',()=>render());try{history.scrollRestoration='manual'}catch{}
 render();

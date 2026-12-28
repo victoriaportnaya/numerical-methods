@@ -831,7 +831,7 @@ function landmark15(data,skip){
   case 6:return tag(0,[k,k],'|1/a| =',v(1))||tag(1,[k,-k],'|m| =',v(2));
   case 7:return tag(0,[k,Math.log10(2/3)+3*k],'LU ≈',v(0));
   case 8:return last(2,'SOR ·')||last(1,'GS ·')||last(0,'J ·');
-  case 9:return last(0,'λ̂₁₅ =');
+  case 9:return data.focus16==null?last(0,'λ̂₁₅ ='):tag(0,p(0)[data.focus16],'R('+data.focus16+') =',p(0)[data.focus16][1]);
   case 10:return tag(2,p(2)[1],'x₁ =',v(0));
   case 11:return k>1?tag(1,[k,v(1)],'x₊ =',v(1))||tag(2,[k,v(2)],'x₋ =',v(2)):tag(0,[k,0],'x =',0);
   case 12:return tag(1,[.95,v(1)],'Pᵤ =',v(1))||tag(2,[.95,v(2)],'P꜀ =',v(2));
@@ -1175,10 +1175,9 @@ function explainer14(i,paper=false){
  const c=theory14[i],q=j=>prose(esc(c[j][lang]));
  const html=`<div class="derivation14"><h3>${esc(c[0][lang])}</h3><p>${q(2)}</p>${mathBlock(c[3])}<p>${q(4)}</p>
  <div class="check14"><b>${L('Predict the result','Передбачте результат')}</b><p>${q(5)}</p><details><summary>${L('Check the reasoning','Перевірити міркування')}</summary><p>${q(6)}</p></details></div>
- ${paper?'':`<a class="jump14" href="#lesson/${i+1}/experiment">${nmGlyph('lab')}${L('Test it on the graph','Перевірити на графіку')} →</a>`}</div>`;
+ </div>`;
  if(paper)return `<details class="derivationPaper14"><summary>${L("From graph to formula","Від графіка до формули")}</summary>${html}</details>`;
- const k=route()[3]==='2'?2:1;
- return `<div class="sub14"><a href="#lesson/${i+1}/further" ${k===1?'aria-current="page"':''}>${L('Foundations','Теорія методу')}</a><a href="#lesson/${i+1}/further/2" ${k===2?'aria-current="page"':''}>${L('From graph to formula','Від графіка до формули')}</a></div>${k===1?advancedTheory(i,true):html}`;
+ return studyNav16(i,html)
 }
 function controls14(i){
  const a=labs[i];
@@ -1187,9 +1186,10 @@ function controls14(i){
  <div class="range-wrap"><button class="circle" id="minus" aria-label="${L('Step back','Крок назад')}">−</button>
  <input id="variable" type="range" min="${a[4]}" max="${a[5]}" step="${a[6]}" value="${read('parameter'+i,a[7])}"><button class="circle" id="plus" aria-label="${L('Step forward','Крок уперед')}">+</button></div>
  <div class="sweep-actions"><button id="sweep"></button><button class="circle" id="restore" aria-label="${L('Reset parameter','Відновити параметр')}" title="${L('Reset parameter','Відновити параметр')}">${icon('rotate')}</button></div></div>
+ ${i===9?`<div class="controlPower16">${control16('k',L('Iteration k','Ітерація k'),0,100,1,location16(i).k)}${control16('angle',L('Initial angle','Початковий кут'),-90,90,1,location16(i).angle)}</div>`:''}
  <div id="metrics" aria-live="polite"></div>
- <div class="lab-variants"><span>${L('Compare settings','Порівняти значення')}</span>${contrasts[i].v.map((n,k)=>`<button type="button" data-lab-value="${n}" aria-pressed="false">${compareLabel(i,k)}</button>`).join('')}</div>
- <a href="#lesson/${i+1}/further/2" class="jump14">${nmGlyph("lesson")}${L("Why it works","Як це працює")} →</a></div>`
+ <div class="lab-variants"><button type="button" data-preset16>${L("Theory example","З теорії")} · ${walks16[i].v}</button><span>${L('Compare settings','Порівняти значення')}</span>${contrasts[i].v.map((n,k)=>`<button type="button" data-lab-value="${n}" aria-pressed="false">${compareLabel(i,k)}</button>`).join('')}</div>
+ <a href="#lesson/${i+1}/further/2" class="jump14" data-return16>${nmGlyph("lesson")}${L("Why it works","Як це працює")} →</a></div>`
 }
 function stage14(i){
  return `<div id="labContent"><div class="layout14">

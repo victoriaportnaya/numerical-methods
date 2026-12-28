@@ -12,3 +12,5 @@ Inter and STIX fonts are bundled with their license files.
 
 ### Python
 The Python tab uses [Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7) with CPython's standard library. The unmodified assets in runtime/ come from the pyodide npm distribution. See runtime/LICENSE-pyodide.txt and runtime/LICENSE-python.txt. Serve through HTTP(S) for browser fetch and WebAssembly. Code runs locally in a disposable worker inside a sandboxed frame. The first Python run fetches the runtime from this site. There is no package installer.
+
+The geometric derivations use [KaTeX 0.16.22](https://github.com/KaTeX/KaTeX/tree/v0.16.22) and its bundled WOFF2 fonts, distributed under tex/LICENSE.txt. Theory links retain explicit experimental parameters in the URL. Practice progress is stored in localStorage on the current device.

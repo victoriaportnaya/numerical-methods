@@ -12,6 +12,9 @@ function experiment(i){
 function attachPlot(i){
   const s=$('#variable'),box=$('#chart'),play=$('#sweep'),a=labs[i];
   let timer=null,first14=true;
+  const state=location16(i),extra=Array.from(document.querySelectorAll('#labContent [data-axis16]'));
+  if(state.isLab)s.value=state.v;
+  extra.forEach(input=>input.oninput=()=>{stop();state[input.dataset.axis16]=+input.value;update()});
   if(!Number.isFinite(+s.value)||+s.value<a[4]||+s.value>a[5])s.value=a[7];
   const hidden14=new Set();
   const source=i===0?$('#source15'):null;
@@ -37,7 +40,13 @@ function attachPlot(i){
   const presets=Array.from(document.querySelectorAll('[data-lab-value]'));
   presets.forEach(b=>b.onclick=()=>{if(source)source.value=1.3;s.value=b.dataset.labValue;s.oninput()});
   function update(){
-    const v=+s.value,x=source?Number((+source.value).toFixed(7)):1.3,ds=compute(i,v,x);
+    const v=+s.value,x=source?Number((+source.value).toFixed(7)):1.3,ds=i===9?guidedData16(i,v,state.k,state.angle):compute(i,v,x);
+    extra.forEach(input=>{
+     const key=input.dataset.axis16;input.value=state[key];
+     input.parentElement.querySelector('output').textContent=state[key]+(key==='angle'?'°':'')
+    });
+    $('[data-return16]').href=linkLab16(i,{...state,v},true);
+    $('[data-preset16]').setAttribute('aria-pressed',String(Math.abs(v-walks16[i].v)<1e-10&&x===1.3&&(i!==9||state.k===7&&state.angle===45)));
     if(source)$('#read15').textContent=String(x);
     $('#value').textContent=fmt(v);
     const size=box.closest?.('.wide-view')?box.clientWidth/2:box.clientWidth;
@@ -50,10 +59,15 @@ function attachPlot(i){
     if(keys._legend14!==list){keys.innerHTML=list;keys._legend14=list}
     $('#metrics').innerHTML=ds.stats.map(([k,v])=>`<span><span>${formatIndices(k)}</span><strong>${metricValue(v)}</strong></span>`).join('');
     $('#minus').disabled=v<=a[4];$('#plus').disabled=v>=a[5];
-    const index=x===1.3?contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9):-1;
+    const index=x===1.3&&(i!==9||state.angle===45)?contrasts[i].v.findIndex(n=>Math.abs(v-n)<1e-9):-1;
     presets.forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
     const note=$('#conclusion');note.hidden=index<0;
     if(index>=0)note.innerHTML=prose(esc(contrasts[i].words[index][lang]));
+    if(i===9){
+      const f=power16(v,state.k,state.angle);
+      note.hidden=false;note.textContent=L('After '+state.k+' steps the angle to the first axis is '+val16(Math.abs(f.angle))+'°. ', 'Через '+state.k+' кроків кут із першою віссю дорівнює '+val16(Math.abs(f.angle))+'°. ')+
+       (Math.abs(state.angle)===90?L('The initial vector has no first component.','Стартовий вектор не має першої компоненти.'):v===4?L('Every direction is an eigendirection.','Кожний напрям є власним.'):Math.abs(f.t)<.01?L('The slope magnitude is below 0.01.','Модуль нахилу менший за 0,01.'):L('The slope magnitude is still at least 0.01.','Модуль нахилу ще не менший за 0,01.'))
+    }
     if(source&&index===-1){
       const [[,h],[,fl],[,err]]=ds.stats;
       const tie=err===h/2;
@@ -84,7 +98,8 @@ function attachPlot(i){
     timer=setInterval(()=>{step(1);if(+s.value>=a[5])stop()},Math.max(55,Math.min(970,8500*a[6]/(a[5]-a[4]))));
     refreshButton()
   };
-  $('#restore').onclick=()=>{if(source)source.value=1.3;s.value=a[7];s.oninput()};
+  $('[data-preset16]').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;s.value=walks16[i].v;update()};
+  $('#restore').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;s.value=state.isLab?state.v:a[7];if(!state.isLab)save('parameter'+i,+s.value);update()};
   if(i===4){const run=()=>{if($('#basins').open)fractal($('#fractal'),+$('#degree').value)};$('#basins').ontoggle=run;$('#degree').onchange=run}
   update();refreshButton();let lastWidth=box.clientWidth;
   const ro=new ResizeObserver(()=>{if(box.clientWidth!==lastWidth){lastWidth=box.clientWidth;update()}});ro.observe(box);
@@ -195,9 +210,9 @@ function isRight(i,n){const exact=i>=100?cases[i-100][2]:notes[i][2];return Numb
 function wireProblems(){
   wireSteps();
   document.querySelectorAll('form[data-question]').forEach(f=>{
-    const i=+f.dataset.question,s=f.nextElementSibling;
-    f.answer.oninput=()=>{s.textContent='';save('answer-'+i,f.answer.value)};
-    f.onsubmit=e=>{e.preventDefault();const n=answerValue(f.answer.value),right=isRight(i,n);
+    const i=+f.dataset.question,s=f.nextElementSibling,answer=f.elements?.answer||f.answer;
+    answer.oninput=()=>{s.textContent='';save('answer-'+i,answer.value)};
+    f.onsubmit=e=>{e.preventDefault();const n=answerValue(answer.value),right=isRight(i,n);
       s.className='feedback'+(right?'':' bad');
       s.textContent=right?L('Correct. Compare your steps with the solution below.','Правильно. Звірте свої кроки з розв’язанням нижче.'):Number.isFinite(n)?L('Try again. Keep at least four significant digits or use a fraction.','Спробуйте ще раз. Залиште хоча б чотири значущі цифри або введіть дріб.'):L('Enter a finite number or a fraction such as 2/3.','Введіть скінченне число або дріб, наприклад 2/3.');
       if(right&&!solved.includes(i)){solved.push(i);save('solved',solved);

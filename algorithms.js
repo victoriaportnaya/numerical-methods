@@ -365,7 +365,7 @@ function algorithmPanel(i,paper=false){
      <p class="algorithm-goal">${prose(esc(goal[lang]))}</p>${controls}
      ${paper?'':stepDeck12(steps)}<ol class="instructions" role="list">${rows}</ol></div>`
  }).join('');
- return `<section ${section}><h2>${heading}</h2>${selector}${body}</section>`;
+ return `<section ${section}><h2>${heading}</h2>${paper?'':pseudo16(i)}${selector}${body}</section>`;
 }
 function wireAlgorithm(i){
  const group='algorithm.'+i+'.';
@@ -403,4 +403,3 @@ function wireAlgorithm(i){
    clear.onclick=()=>{ticks.forEach(t=>t.checked=false);if(practice)toggles.forEach(t=>show(t,false));remember()}
  })
 }
-
