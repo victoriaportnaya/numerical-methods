@@ -94,3 +94,21 @@
  .notebook20 .code20 textarea{font-size:16px}
  .sheet20>b{display:none}
 }
+.atelier18 .notebook20 pre{resize:none}
+.atelier18 .notebook20 details.rows20{padding:0;margin:0;background:transparent;border:0;border-radius:0}
+.atelier18 .rows20 summary{padding:10px 16px;font-size:.9rem}
+.fast20 a,.fast20 label{box-sizing:border-box}
+@container at (max-width:610px){
+ .atelier18 .notebook20 .code20 textarea{font-size:16px;margin-left:0;white-space:pre-wrap;overflow-wrap:anywhere;width:100%;field-sizing:content;min-height:110px;padding:11px 10px}
+ .atelier18 .notebook20 .code20 pre{display:none}
+ .atelier18 .notebook20 .result18 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ .notebook20 .task20>div{font-size:.88rem}
+ .notebook20 .table20 table{font-size:.8rem}
+ .notebook20 .table20 th,.notebook20 .table20 td{padding:8px 5px}
+ .notebook20 .table20 thead th{white-space:normal}
+ .notebook20 .fileLine20{gap:0 9px}
+ .atelier18 .notebook20 .fileLine20 :is(button:not(.zoom-equation,.math-zoom),a){font-size:.82rem}
+}
+@media(max-width:360px){
+ .study .fast20>*{font-size:.69rem}
+}

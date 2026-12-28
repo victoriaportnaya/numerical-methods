@@ -197,12 +197,12 @@ function result20(root,i,text){
  let data;try{data=JSON.parse(marker.slice(9))}catch{return false}
  if(!Array.isArray(data)||data.length!==8||data.some((r,k)=>!Array.isArray(r)||r[0]!==k+2||!Number.isFinite(r[2])||typeof r[3]!=='boolean'))return false;
  const passed=data.filter(r=>r[3]).length,bad=data.find(r=>!r[3]);
- const head=[L('Input','Вхід'),'solve(n)',L('Expected','Очікується'),L('Absolute error','Абс. похибка')];
+ const head=['n','solve(n)',L('Expected','Еталон'),L('Absolute error','Абс. похибка')];
  const explain=bad?typeof bad[1]==='number'?mark18(exercise18(i,bad[0]),bad[1])[0]?L('Keep full precision until the final result.','Збережіть повну точність до кінцевого результату.'):feedback19(exercise18(i,bad[0]),bad[1]):L('Make sure solve(n) returns a number for every input.','Перевірте, чи solve(n) повертає число для кожного аргументу.'):'';
  const pretty=v=>Number.isFinite(v)?String(+v.toPrecision(10)):String(v);
  root.innerHTML=`<div class="grade20 ${bad?'retry20':'pass20'}"><strong>${bad?'':'✓ '}${passed} / 8 · ${L('Tests passed','Пройдено тестів')}</strong><span>${L('Tolerance','Допуск')} 10⁻¹⁰ + 10⁻⁶ |y|</span></div>
  ${bad?`<div class="tip20">n = ${bad[0]} · ${esc(explain)} <a href="${base19(i,bad[0])}">${L('Walk through this input','Розібрати цей випадок')} →</a></div>`:''}
- <div class="table20"><table><thead><tr>${head.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${data.map(([n,v,w,ok])=>`<tr class="${ok?'':'bad20'}"><th>${ok?'✓':'×'}　${n}</th><td>${esc(pretty(v))}</td><td>${pretty(w)}</td><td>${Number.isFinite(v)?val16(Math.abs(v-w)):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+ <details class="rows20" ${bad?'open':''}><summary>${L('Results for each input','Результати для кожного значення')}</summary><div class="table20"><table><thead><tr>${head.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${data.map(([n,v,w,ok])=>`<tr class="${ok?'':'bad20'}"><th>${ok?'✓':'×'}　${n}</th><td>${esc(pretty(v))}</td><td>${pretty(w)}</td><td>${Number.isFinite(v)?val16(Math.abs(v-w)):'—'}</td></tr>`).join('')}</tbody></table></div></details>`;
  return true
 }
 function notebook18(root,i,project=-1){
@@ -245,7 +245,7 @@ function notebook18(root,i,project=-1){
   const name=!p&&mode20!==2?/def solve\s*\(/.test(code)?L('Algorithm','Алгоритм'):code.includes('plot(xs,')?L('Compare and plot','Порівняння і графік'):code.includes('in zip(xs, ys, ref')?L('Intermediate results','Проміжні результати'):L('Code','Код'):L('Code','Код');
   const number=index+1;
   box.innerHTML=`<div class="cellHead20"><button data-run20 aria-label="${L('Run cell ','Виконати комірку ')+number}" title="Shift + Enter">▶</button><b>${pad(number)}　${name}</b><output></output><div class="cellOps20">${[L('Up','Вище'),L('Down','Нижче'),L('Delete','Видалити')].map((label,j)=>`<button data-op20="${j}" title="${label}" aria-label="${label} · ${number}">${['↑','↓','×'][j]}</button>`).join('')}</div></div>
-  <div class="code20"><pre aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Python ${number}"></textarea></div>
+  <div class="code20"><pre aria-hidden="true"></pre><textarea wrap="soft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Python ${number}"></textarea></div>
   <div class="result18" aria-live="polite"></div>`;
   list.append(box);
   const area=box.querySelector('textarea'),gutter=box.querySelector('pre');
