@@ -96,7 +96,7 @@ function home(){
     <span class="drag">${icon('orbit')}${L('Drag to rotate','Тягніть для обертання')}</span>
     <button class="circle" data-play></button><button class="circle" data-expand></button>
    </div>
-   <div class="parameters"><label><span>${L('Grid density','Щільність сітки')} <output data-mesh22>50</output></span><input type="range" name="mesh" min="10" max="96" value="50"></label><label><span>${L('Amplitude','Амплітуда')} <output data-amp22>1.00</output></span><input type="range" name="height" min=".1" max="1.4" step=".05" value="1"></label><button class="under" data-reset>${L('Reset','Скинути')}</button></div>
+   <div class="parameters"><label><span>${L('Grid density','Щільність сітки')} <span aria-hidden="true" data-mesh22>50</span></span><input type="range" name="mesh" min="10" max="96" value="50"></label><label><span>${L('Amplitude','Амплітуда')} <span aria-hidden="true" data-amp22>1.00</span></span><input type="range" name="height" min=".1" max="1.4" step=".05" value="1"></label><button class="under" data-reset>${L('Reset','Скинути')}</button></div>
   </div>`
 }
 

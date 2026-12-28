@@ -26,6 +26,8 @@ for(const l of [0,1]){
  assert.equal(all('[data-module22]').length,10);
  for(let j=0;j<30;j++){
   assert.equal(q('.pick22').textContent.trim().split(' ')[1],String(j+1).padStart(2,'0'));
+  assert.equal(q('.next11 [role=navigation]').children.length,6);
+  assert(!q('.next11 nav'));
   assert.equal(q('[data-go22=book]').hash,'#lesson/'+(j+1)+'/studio/book');
   assert.equal(q('[data-go22=drill]').hash,'#lesson/'+(j+1)+'/studio/drill');
   assert.equal(q('.spot11').hash,'#cases/'+(j+1));
@@ -47,6 +49,8 @@ for(const l of [0,1]){
   assert.equal(all('#hits a').length,1);assert(!q('#hits a').href.includes('undefined'))
  }
  click('.head22 button');click('#showSurface');
+ assert.equal(q('[name=mesh]').labels.length,1);
+ assert.equal(q('[name=height]').labels.length,1);
  assert(q('.surface.full'));assert(q('.desk11').inert);
  click('.exit22');assert(!q('.desk11').inert);
  go('lesson/5/studio/book');click('[data-tab20="1"]');

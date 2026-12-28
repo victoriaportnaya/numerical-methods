@@ -18,7 +18,7 @@
 .why22{margin:0 0 16px;font:440 1.02rem/1.4 var(--serif);color:var(--copy);overflow-wrap:anywhere}
 .spotLink22{width:fit-content;font:510 .89rem/1.4 var(--sans);color:var(--link);gap:3px}
 .spotLink22:hover{text-decoration:underline}
-.tiles22{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tiles22{margin-top:auto;position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .desk11 .tiles22 a{font:560 .88rem/1.25 var(--sans);letter-spacing:-.015em;color:var(--strong);background:var(--sheet);border-radius:12px;min-height:46px;padding:7px 10px;gap:9px;text-decoration:none}
 .tiles22 svg{box-sizing:content-box;border-radius:8px;background:var(--paleblue);padding:6px;width:17px;height:17px;color:var(--link);flex:none}
 .tiles22 a:nth-child(3n) svg{background:#e0f6f0;color:#007262}
@@ -42,6 +42,7 @@
 @container learn (max-width:880px){
  .desk11 .duo11{grid-template-columns:minmax(0,1.38fr) minmax(300px,1fr)}
  .desk11 .actions11{gap:7px}
+ .desk11 .tiles22 a{min-width:0;overflow-wrap:anywhere}
  .desk11 .actions11 a{font-size:.855rem;padding-inline:12px}
  .desk11 .tiles22 a{font-size:.8rem;gap:5px;padding:7px}
  .tiles22 svg{padding:4px;width:15px;height:15px}
@@ -69,7 +70,7 @@
  .desk11 .actions11 svg{width:15px}
  .desk11 .duo11>section{padding:15px}
  .desk11 .next11 h2{margin-top:12px}
- .desk11 .tiles22 a{flex-direction:column;gap:5px;font-size:.79rem;padding:9px 2px}
+ .desk11 .tiles22 a{flex-direction:column;gap:5px;font-size:.79rem;padding:9px 2px;overflow-wrap:anywhere;min-width:0}
  .tiles22 svg{height:18px;width:18px}
  .why22{font-size:.97rem;margin-bottom:12px}
  .switch22>div{gap:4px}
@@ -138,7 +139,7 @@ dialog#modal:has(.navigator22)::backdrop{background:#07133573;backdrop-filter:bl
 .study.book12 .fast20 #tools18:hover{background:var(--select)}
 .surface.full .exit22{background:#213363;color:white;border:1px solid #98c0ff70;width:40px;height:40px}
 .surface.full .exit22:hover{background:#3254a0}
-.surface.full .parameters output{font:570 .93em var(--mono);font-variant-numeric:tabular-nums;color:#99f2eb;margin-left:4px}
+.surface.full .parameters :is([data-amp22],[data-mesh22]){font:570 .93em var(--mono);font-variant-numeric:tabular-nums;color:#99f2eb;margin-left:4px}
 .surface.full .parameters label{width:auto;min-width:145px}
 .surface.full .parameters label>span{display:flex;justify-content:space-between}
 .surface.full .parameters input{width:100%}
@@ -157,6 +158,9 @@ dialog#modal:has(.navigator22)::backdrop{background:#07133573;backdrop-filter:bl
  .directory22 section>div{grid-template-columns:repeat(2,minmax(0,1fr))}
  .directory22 a{font-size:.82rem;gap:7px;padding:8px}
  .directory22 a svg{width:16px}
+ .directory22 section>div>a:last-child:nth-child(odd){grid-column:span 2}
+ .directory22 a{min-height:46px}
+ .directory22 section+section{margin-top:12px}
  .surface.full .fig-line{justify-content:space-between;padding-inline:14px;gap:8px}
  .surface.full .spectrum{display:none}
  .surface.full .parameters label{min-width:0;width:42%;font-size:.81rem}

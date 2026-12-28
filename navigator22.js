@@ -43,7 +43,7 @@ function lessonPanel22(i){
  const url=resume12(i),visited=recent22().includes(i);
  const links=[
   ['theory','lesson',L('Textbook','Підручник')],['algorithm','steps',L('Algorithm','Алгоритм')],
-  ['experiment','lab',L('Experiment','Дослід')],['drill','practice',L('Practice','Тренажер')],['book','code','Python']
+  ['experiment','lab',L('Experiment','Експеримент')],['drill','practice',L('Practice','Тренажер')],['book','code','Python']
  ];
  const context=visited?`<a href="${url}" class="spotLink22">${L('Resume','Продовжити')} · ${esc(place22(url))} ${nmGlyph('angle')}</a>`:prose(esc(contrasts[i].question[lang]));
  return `<div class="switch22">
@@ -51,10 +51,10 @@ function lessonPanel22(i){
   <div>${topicPin(i)}<button type="button" data-turn22="-1" aria-label="${L('Previous lesson','Попередній урок')}">${nmGlyph('angle')}</button><button type="button" data-turn22="1" aria-label="${L('Next lesson','Наступний урок')}">${nmGlyph('angle')}</button></div>
  </div>
  <div class="caption22" aria-live="polite" aria-atomic="true"><h2><a class="bookmark" href="${url}">${esc(titles[i][lang])} ${nmGlyph('diag')}</a></h2><div class="why22">${context}</div></div>
- <nav class="tiles22" aria-label="${L('Lesson shortcuts','Швидкий доступ до матеріалів')}">
+ <div role="navigation" class="tiles22" aria-label="${L('Lesson shortcuts','Швидкий доступ до матеріалів')}">
  ${links.map(([key,g,name])=>`<a href="${launch22(i,key)}" data-go22="${key}">${nmGlyph(g)}${name}</a>`).join('')}
  ${pdfLink20(i,nmGlyph('lessons')+'PDF')}
- </nav>`
+ </div>`
 }
 function modules22(i){
  const k=Math.floor(i/3);
@@ -103,7 +103,7 @@ function bindDesk22(){
    const k=+b.dataset.module22,first=k*3,ids=[first,first+1,first+2];
    preview(ids.find(n=>!done.includes(n))??first,'[data-module22="'+k+'"]');
    toggle.click();
-   if(panel.getBoundingClientRect().bottom<160)panel.scrollIntoView({block:'center'})
+   if(panel.getBoundingClientRect().top<55)panel.scrollIntoView({block:'center'})
   }
  });
  panel.onkeydown=e=>{
