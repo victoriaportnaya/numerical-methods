@@ -109,7 +109,7 @@ function attachPlot(i){
 }
 function codePane(i){
   return `<section class="part" id="program"><h2>${L('Code example','Приклад коду')}</h2>
-    <p id="instructions"></p><div class="editor">
+    <p id="instructions"></p><button type="button" data-save25></button><div class="editor">
     <div class="row tabs"><div><button id="py">Python</button><button id="js">JavaScript</button><button id="mat">MATLAB</button></div>
     <button id="copy">${L('Copy','Копіювати')}</button></div>
     <textarea id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off" aria-label="${L('Code editor','Редактор коду')}"></textarea>
@@ -163,7 +163,7 @@ function attachEditor(i){
     stop();run.disabled=false;const js=mode==='js',py=mode==='py';run.hidden=$('#console').hidden=mode==='mat';
     $('#py').setAttribute('aria-pressed',py);
     $('#js').setAttribute('aria-pressed',js);$('#mat').setAttribute('aria-pressed',mode==='mat');
-    input.value=read(key(),text());input.rows=Math.min(12,Math.max(6,input.value.split('\n').length));
+    input.dataset.draft25=key();input.value=read(key(),text());input.rows=Math.min(12,Math.max(6,input.value.split('\n').length));
     input.setAttribute('aria-label',L('Code editor','Редактор коду')+' · '+(py?'Python':js?'JavaScript':'MATLAB'));
     $('#instructions').textContent=py?L('Python runs here with the standard library. The first run loads about 14 MB. Press Ctrl or ⌘ + Enter to run.','Python працює у браузері зі стандартною бібліотекою. Перший запуск завантажить близько 14 МБ. Натисніть Ctrl або ⌘ + Enter для запуску.'):js?L('Edit the example and run it here. Use console.log to display values. Ctrl or ⌘ + Enter runs the code.','Змінюйте код і запускайте тут. Виводьте значення через console.log. Для запуску натисніть Ctrl або ⌘ + Enter.'):L('Copy this script into MATLAB or MATLAB Online to run it. The JavaScript tab runs directly here.','Скопіюйте цей скрипт у MATLAB або MATLAB Online для запуску. На вкладці JavaScript код працює тут.');
     output.className='';output.textContent=silent()
@@ -177,7 +177,7 @@ function attachEditor(i){
     copy.textContent=ok?L('Copied','Скопійовано'):L('Use Ctrl / ⌘ + C','Натисніть Ctrl / ⌘ + C');clearTimeout(delay);delay=setTimeout(()=>copy.textContent=L('Copy','Копіювати'),2000)
   };
   run.onclick=()=>{stop();run.disabled=true;output.textContent=mode==='py'&&!pythonFiles16?L('Loading Python…','Завантажуємо Python…'):L('Running…','Виконання…');
-    stop=(mode==='py'?runPython16:execute)(input.value,(s,failed)=>{run.disabled=false;output.className=failed?'bad':'';output.textContent=s||L('Finished without output.','Завершено без виводу.')})
+    stop=(mode==='py'?runPython16:execute)(input.value,(s,failed)=>{run.disabled=false;setTimeout(()=>account24.settle(),0);output.className=failed?'bad':'';output.textContent=s||L('Finished without output.','Завершено без виводу.')})
   };
   input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&mode!=='mat'){e.preventDefault();run.click()}};
   populate();return ()=>{stop();clearTimeout(delay)}
@@ -210,9 +210,16 @@ function problems(i,standalone=false){
 function reveal(title,s){return `<details class="reveal"><summary>${title}${icon('plus')}</summary><p>${s}</p></details>`}
 function isRight(i,n){const exact=i>=100?cases[i-100][2]:notes[i][2];return Number.isFinite(n)&&Math.abs(exact-n)<=Math.max(1e-10,Math.abs(exact)*.0005)}
 function wireProblems(){
+  document.querySelectorAll('[data-scratch25]').forEach(input=>{
+    const k=input.dataset.scratch25;input.dataset.draft25=k;
+    input.value=read(k,'');input.oninput=()=>save(k,input.value)
+  });
+  const host=document.querySelector('.questions');
+  if(host)host.insertAdjacentHTML('beforeend','<button type="button" data-save25></button>');
   wireSteps();
   document.querySelectorAll('form[data-question]').forEach(f=>{
     const i=+f.dataset.question,s=f.nextElementSibling,answer=f.elements?.answer||f.answer;
+    answer.dataset.draft25='answer-'+i;
     answer.oninput=()=>{s.textContent='';save('answer-'+i,answer.value)};
     f.onsubmit=e=>{e.preventDefault();const n=answerValue(answer.value),right=isRight(i,n);
       s.className='feedback'+(right?'':' bad');

@@ -1,0 +1,16 @@
+.study button[data-save25],.study .notebook20 button[data-save20]:not(.zoom-equation){display:inline-flex;gap:6px;align-items:center;border:0;padding:5px 8px;background:var(--paleblue);color:var(--link);font:535 .81rem/1.35 var(--sans);border-radius:9px;min-height:30px;cursor:pointer;text-align:left}
+.study button[data-save25]:hover,.study .notebook20 button[data-save20]:hover{box-shadow:inset 0 0 0 1px var(--link)}
+.study button[data-save25]{margin-block:7px 0}
+.study button[data-save25].alert25,.study .notebook20 button[data-save20].alert25{background:#fff1c9;color:#694303}
+.study .scratch25{display:grid;gap:7px;color:var(--strong);margin:14px 0;font:590 .95rem/1.4 var(--sans)}
+.study .scratch25 textarea,#profile24 textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);color:var(--strong);background:var(--sheet);font:430 1.04rem/1.52 var(--sans);resize:vertical;min-height:112px;white-space:pre-wrap;overflow-wrap:anywhere}
+.study .scratch25 textarea:focus,#profile24 textarea:focus{outline:2px solid var(--link);outline-offset:1px}
+#profile24 .draftPanel25{display:grid;gap:10px}
+#profile24 .draftPanel25:not(:has(button:not([hidden]))){display:none}
+#profile24 .versions25 details{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px;max-width:100%;margin-block:6px;font:490 .87rem/1.36 var(--sans)}
+#profile24 .versions25 summary{color:var(--link);font-weight:600;cursor:pointer}
+#profile24 .versions25 p{margin:10px 0}
+#profile24 .versions25 label{margin:10px 0 0;display:block}
+#profile24 .versions25 textarea{min-height:80px;font:400 .84rem/1.43 var(--mono);padding:8px;margin-block:6px}
+#profile24 .versions25 button{width:100%;font-size:.84rem;background:var(--sheet)}
+@media print{[data-save25],[data-save20]{display:none!important}}

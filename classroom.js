@@ -148,7 +148,8 @@ function practice16(i){
 function wireChecks16(i){
  const box=$('#steps16');if(!box||!document.createTreeWalker)return;
  const w=walks16[i],scores=mastery16(i);
- let n=0,answers=[],hint=false;
+ const key25='guided25.'+i,previous=read(key25,null);
+ let n=previous&&[0,1,2].includes(previous.n)?previous.n:0,answers=w.steps.slice(0,n).map(v=>v.value),hint=false;
  function paint(){
   const record=scores.reduce((t,e)=>t+e.attempts,0),correct=scores.reduce((t,e)=>t+e.correct,0);
   const s=w.steps[n];
@@ -166,6 +167,9 @@ function wireChecks16(i){
   <div class="response16" role="status"></div><button data-hint16>${L('Hint','Підказка')}</button>
   <div class="support16" hidden><p>${esc(s.hint[lang])}</p><div>${math16(s.tex)}</div><details><summary>${L('Show the value','Показати значення')}</summary>${esc(s.key)} = ${val16(s.value)}</details></div>`;
   const form=box.querySelector('form'),res=box.querySelector('[role=status]'),tip=box.querySelector('[data-hint16]'),note=box.querySelector('.support16');
+  const draft=form.elements.result;draft.dataset.draft25=key25;
+  draft.value=read(key25,null)?.answer||'';
+  draft.oninput=()=>save(key25,{n,answer:draft.value});
   hint=false;
   tip.onclick=()=>{hint=true;tip.hidden=true;note.hidden=false};
   form.onsubmit=e=>{
@@ -179,7 +183,7 @@ function wireChecks16(i){
    score.due=good?Date.now()+[.25,1,3,7,14][Math.min(4,score.streak)]*day16:Date.now();
    score.missed=!good||hint;save('checks16.'+i,scores);
    if(!good){tip.click();field.focus();field.select();return}
-   answers.push(s.value);n++;paint();
+   answers.push(s.value);n++;save(key25,n<w.steps.length?{n,answer:''}:null);paint();
    const next=box.querySelector('input');if(next)next.focus({preventScroll:true})
   }
  }

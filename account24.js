@@ -15,10 +15,15 @@ const account24=(()=>{
  }
  function localKey(k){return session&&!shared.test(k)?prefix(session.uid)+'device.'+k:'nm.'+k}
  function read(k,fallback){
+  if(session?.drafts){
+   if(Drafts25.handles(k))return session.drafts.get(k,fallback);
+   if(k==='unfinished19')return session.drafts.unsent()
+  }
   return session&&Progress24.allows(k)?session.store.get(k,fallback):raw(localKey(k),fallback)
  }
  function save(k,v){
   const s=session;
+  if(s?.drafts&&Drafts25.handles(k)){s.drafts.save(k,v);return}
   if(!s||!s.store.write(k,v)){persist(localKey(k),v);return}
   if(!s.store.changed())return;
   s.revision++;cache(s);s.pending=true;queue(s,950);paint()
@@ -109,19 +114,26 @@ const account24=(()=>{
   if((session?.uid||null)===(user?.uid||null)){
    persist(hint,!!user);paint();return
   }
-  if(session)clearTimeout(session.timer);
+  if(session){clearTimeout(session.timer);session.drafts?.close()}
   // Tear down timers before switching storage namespaces.
   dispose();dispose=()=>{};
   session=user?{uid:user.uid,email:user.email||'',store:Progress24.store(raw(prefix(user.uid)+'progress',{})),revision:0,cached:true,retries:0}:null;
+  if(session){
+   const owner=session;
+   session.drafts=Drafts25.create({api:client,uid:owner.uid,storage:localStorage,
+    notify:()=>{if(session===owner)paint()},
+    editing:draftBusy25,reload:keys=>{if(session===owner)draftReload25(keys)}
+   })
+  }
   persist(hint,!!session);
   refresh(true);
-  if(session)sync(session);
+  if(session){session.drafts.start();sync(session)}
   paint()
  }
  function connect(){
   if(loading)return loading;
   loading=(async()=>{
-   const [app,auth,fire]=await Promise.all(['app','auth','firestore-lite'].map(part=>import(root+'firebase-'+part+'.js')));
+   const [app,auth,fire]=await Promise.all(['app','auth','firestore'].map(part=>import(root+'firebase-'+part+'.js')));
    const project=app.getApps().find(a=>a.name==='numerics')||app.initializeApp(cfg,'numerics');
    const instance=auth.getAuth(project);
    client={instance,auth,fire,db:fire.getFirestore(project)};
@@ -146,15 +158,18 @@ const account24=(()=>{
  }
  async function signout(){
   const s=session;if(!s)return;
-  if(s.busy||s.pending)await Promise.race([sync(s),new Promise(ok=>setTimeout(ok,4500))]);
+  if(s.busy||s.pending||s.drafts.pending())await Promise.race([Promise.all([sync(s),s.drafts.flush()]),new Promise(ok=>setTimeout(ok,5500))]);
   if(s!==session)return;
-  if((s.pending||s.busy)&&!confirm(L('Changes have not reached Google yet. Sign out anyway?','Зміни ще не синхронізовано. Усе одно вийти?')))return;
+  if((s.pending||s.busy||s.drafts.pending()||s.drafts.conflicts.size)&&!confirm(L('Changes have not reached Google yet. Sign out anyway?','Зміни ще не синхронізовано. Усе одно вийти?')))return;
   try{await client.auth.signOut(client.instance)}
   catch{failure='session';paint()}
  }
  function start(){
   if(raw(hint,false)){restoring=true;connect();paint()}
-  window.addEventListener('online',()=>{if(session)sync()});
+  window.addEventListener('online',()=>{if(session){sync();session.drafts.flush(true)}});
+  window.addEventListener('offline',paint);
+  document.addEventListener('focusout',()=>{if(session?.drafts?.state().delayed)setTimeout(()=>session?.drafts?.applyWaiting(),120)});
+  window.addEventListener('pagehide',()=>{if(session?.drafts?.pending())session.drafts.flush()});
   window.addEventListener('storage',e=>{
    const s=session;
    if(e.key===hint&&e.newValue==='true'&&!client)connect();
@@ -164,7 +179,7 @@ const account24=(()=>{
   });
   document.addEventListener('visibilitychange',()=>{
    if(!session)return;
-   if(document.hidden){if(session.pending)sync()}
+   if(document.hidden){if(session.pending)sync();if(session.drafts.pending())session.drafts.flush()}
    else if(Date.now()-(session.synced||0)>30000)sync()
   })
  }
@@ -178,6 +193,8 @@ const account24=(()=>{
   if(failure)return L('Could not verify your account. Try again.','Не вдалося підтвердити обліковий запис. Спробуйте ще раз.');
   if(!session)return login?L('Choose an account in the Google window.','Виберіть обліковий запис у вікні Google.'):!client||restoring?L('Connecting…','З’єднання…'):L('Guest progress stays in this browser.','Прогрес гостя зберігається в цьому браузері.');
   const s=session;
+  const d=s.drafts?.state();
+  if(d&&(d.issue||d.pending||!d.ready||d.delayed||d.conflicts||navigator.onLine===false))return draftLabel25(s);
   if(!s.cached&&(s.issue||s.pending))return L('Storage full. Stay here and retry sync.','Сховище заповнене. Повторіть синхронізацію перед виходом.');
   if(s.issue==='capacity')return L('Cloud document is too large. Saved locally.','Перевищено розмір запису. Зміни збережено локально.');
   if(s.issue==='denied')return L('Sync unavailable. Sign in again.','Синхронізація недоступна. Увійдіть ще раз.');
@@ -186,11 +203,17 @@ const account24=(()=>{
   return L('Synced at ','Синхронізовано о ')+new Date(s.synced).toLocaleTimeString(lang?'uk-UA':'en-GB')
  }
  function paint(){
-  const b=$('#account24'),s=session;
+  const b=$('#account24'),s=session,draft=s?.drafts?.state();
+  const warning=!!(s?.issue||draft?.issue||draft?.conflicts||navigator.onLine===false);
+  document.querySelectorAll('[data-save20],[data-save25]').forEach(el=>{
+   const text=draftLabel25(s);if(el.textContent!==text)el.textContent=text;
+   el.classList.toggle('alert25',!!s&&warning);
+   if(el.matches('button'))el.onclick=open
+  });
   const title=s?L('My account','Мій профіль'):L('Sign in','Увійти');
   if(b){
    b.innerHTML=person+'<span>'+title+'</span><i></i>';
-   b.dataset.state=s?s.issue?'warning':s.busy||s.pending?'sync':'ok':restoring?'sync':'guest';
+   b.dataset.state=s?warning?'warning':s.busy||s.pending||draft?.pending?'sync':'ok':restoring?'sync':'guest';
    b.setAttribute('aria-label',s?title:L('Sign in with Google','Увійти через Google'));
    b.title=s?status():L('Sign in to sync progress','Увійдіть, щоб зберігати прогрес у хмарі');
    b.onclick=open
@@ -207,12 +230,17 @@ const account24=(()=>{
     <p class="state24" role="status"></p>
     ${s?`<button class="sync24" type="button">${L('Sync now','Синхронізувати')}</button>
      <button class="import24" type="button">${L('Add guest progress from this browser','Додати прогрес гостя з цього браузера')}</button>
+     <div class="draftPanel25">
+      <div class="versions25"></div>
+      <button type="button" data-bring25="legacy">${L('Add previous local drafts','Додати попередні локальні чернетки')}</button>
+      <button type="button" data-bring25="guest">${L('Add guest code and drafts','Додати код і чернетки гостя')}</button>
+     </div>
      <button class="exit24" type="button">${L('Sign out','Вийти')}</button>`:
      `<button class="google24" type="button">${google}${L('Sign in with Google','Увійти через Google')}</button>
       <button class="guest24" type="button">${L('Continue as guest','Продовжити як гість')}</button>`}
-    <small>${L('Google sign-in uses Firebase. Only your account can access its synced progress in the course. Code, imported files and drafts stay in this browser.','Вхід через Google працює за допомогою Firebase. На сайті лише ви маєте доступ до свого прогресу. Код, імпортовані файли й чернетки залишаються в цьому браузері.')}</small>`;
+    <small>${L('Google sign-in uses Firebase. Only your account can access its synced progress in the course. After sign-in, new edits to code and solution drafts sync automatically, including code cells imported from .ipynb. Never include passwords or API keys.','Вхід через Google працює за допомогою Firebase. На сайті лише ви маєте доступ до свого прогресу. Після входу зміни коду й чернеток синхронізуються автоматично, включно з імпортованими комірками коду .ipynb. Не додавайте паролі або ключі API.')}</small>`;
    if(s){
-    panel.querySelector('.sync24').onclick=()=>sync();
+    panel.querySelector('.sync24').onclick=()=>Promise.all([sync(),s.drafts.flush(true)]);
     panel.querySelector('.exit24').onclick=signout;
     panel.querySelector('.import24').onclick=()=>{
      if(confirm(L('Add the guest’s results and bookmarks to this account? Only continue if they are yours.','Додати результати та закладки гостя до цього профілю? Продовжуйте, лише якщо це ваш прогрес.')))absorbGuest()
@@ -222,8 +250,9 @@ const account24=(()=>{
     panel.querySelector('.guest24').onclick=()=>d.close()
    }
   }
-  const message=panel.querySelector('.state24');message.textContent=status();message.classList.toggle('warn24',!!(failure||s?.issue));
+  const message=panel.querySelector('.state24');message.textContent=status();message.classList.toggle('warn24',!!failure||!!s&&warning);
   if(s){
+   draftPanel25(panel,s.drafts);
    panel.querySelector('[data-total24]').textContent=done.length+' / 30';
    panel.querySelector('.sync24').disabled=!!s.busy;
    panel.querySelector('.import24').hidden=raw(prefix(s.uid)+'joined',false)||!Object.keys(getGuest().rows).length
@@ -248,5 +277,5 @@ const account24=(()=>{
   dialog.showModal();paint();
   if(!client)connect()
  }
- return {start,save,read,paint}
+ return {start,save,read,paint,draftLabel:()=>draftLabel25(session),open,signed:()=>!!session,settle:()=>session?.drafts?.applyWaiting()}
 })();

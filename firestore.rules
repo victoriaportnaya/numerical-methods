@@ -14,6 +14,19 @@ service cloud.firestore {
         && request.resource.data.data is string
         && request.resource.data.data.size() <= 250000
         && request.resource.data.updated == request.time;
+
+      match /drafts/{item} {
+        function validPart(d) {
+          return d.keys().hasOnly(['version', 'rev', 'count', 'data', 'updated'])
+            && d.version == 1 && d.rev is string && d.rev.size() <= 64
+            && d.count is int && d.count > 0 && d.count <= 48
+            && d.data is string && d.data.size() <= 180000
+            && d.updated == request.time;
+        }
+        allow get, list: if owner();
+        allow create, update: if owner() && validPart(request.resource.data);
+        allow delete: if owner();
+      }
     }
   }
 }

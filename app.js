@@ -12,7 +12,7 @@ function info(){
   <p>${L('How can we solve a problem when an exact formula is unavailable or too costly to evaluate? Work through ten modules to design algorithms, analyze their error and convergence, and test them against known solutions.','Як розв’язати задачу, коли точної формули немає або її обчислення надто складне? У десяти модулях ви навчитеся будувати алгоритми, аналізувати їхні похибки й збіжність та перевіряти результати на відомих розв’язках.')}</p>
   <h3>${L('Prerequisites','Необхідна підготовка')}</h3><p>${L('Linear Algebra II, Multivariate Analysis, Differential Equations.','Лінійна алгебра II, математичний аналіз функцій багатьох змінних, диференціальні рівняння.')}</p>
   <h3>${L('Case studies','Практикум')}</h3><p>${L('Each lesson has a case study with a worked solution, a model you can adjust, and three calculations. Choose the correct answer and solve at least one calculation. The 30 cases are tracked separately from the 90 problems.','У кожному уроці є кейс із розв’язанням, інтерактивною моделлю та трьома розрахунками. Виберіть правильну відповідь і виконайте хоча б один розрахунок. Прогрес у 30 кейсах і 90 задачах обліковується окремо.')}</p>
-  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run Python or JavaScript in your browser or copy the companion scripts into MATLAB. Sign in with Google to sync progress. Code edits stay in this browser. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте Python або JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Увійдіть через Google, щоб синхронізувати прогрес. Зміни коду зберігаються в цьому браузері. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
+  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run Python or JavaScript in your browser or copy the companion scripts into MATLAB. Sign in with Google to sync progress, code and solution drafts. Guest work stays in this browser until you choose to import it. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте Python або JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Увійдіть через Google, щоб синхронізувати прогрес, код і чернетки розв’язків. Гостьові записи зберігаються в браузері до їх імпорту. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
   <p>${L('Additional topics follow the syllabus of Jeffrey R. Chasnov’s','Додаткові теми дібрано за програмою курсу Джеффрі Р. Часнова')} <a class="under" target="_blank" rel="noopener" href="https://www.coursera.org/learn/numerical-methods-engineers">Numerical Methods for Engineers</a> (HKUST, Coursera). ${L('This course is independent.','Це незалежний курс.')}</p>`;
   $('#modal').showModal()
 }
@@ -217,7 +217,7 @@ function stepDeck12(steps){
 function questions12(i){
  const a=lessonText(i),choices=[L('1 · Calculate','1 · Обчислити'),L('2 · Apply','2 · Застосувати'),L('3 · Prove','3 · Обґрунтувати'),L('Step practice','За кроками')];
  const which=route()[3],at=which==='steps'?3:which==='solo'?0:which==='apply'?1:Math.min(3,read('tasks12.'+i,0));
- const sets=[exerciseBox(i,a[5],a[6],a[7]),application(i),`<p>${a[8]}</p>${detailedSolution(i,2)}`,practice16(i)];
+ const sets=[exerciseBox(i,a[5],a[6],a[7]),application(i),`<p>${a[8]}</p>${scratch25(i)}${detailedSolution(i,2)}`,practice16(i)];
  return `<section class="part questions" id="questions-${i}"><h2>${L('Problems','Задачі')}</h2>
  ${subNav12('tasks12',choices,at,L('Problem type','Тип задачі'))}
  ${sets.map((s,k)=>`<div data-view12="tasks12" ${at!==k?'hidden':''}>${s}</div>`).join('')}</section>`
@@ -425,7 +425,7 @@ function render(keep=false){
    dispose=mountSurface($('.surface'));wireProgress11();
    $('#showSurface').onclick=()=>{$('.surface [data-expand]').click();$('.surface canvas').focus()}
  }
- bindTopicPins();bindRoom16(common);
+ bindTopicPins();bindRoom16(common);account24.paint();
  if(!keep){
    const main=$('main');main.setAttribute('tabindex','-1');
    if(area)main.focus?.({preventScroll:true});

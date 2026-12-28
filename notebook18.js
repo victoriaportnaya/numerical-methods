@@ -324,7 +324,7 @@ function notebook18(root,i,project=-1){
  const valid=a=>Array.isArray(a)&&a.length&&a.length<=32&&a.every(s=>typeof s==='string');
  const remember=()=>{
   const a=values();save(key(),a);
-  one('[data-save20]').textContent=JSON.stringify(read(key(),null))===JSON.stringify(a)?L('Saved locally','Збережено в браузері'):L('Storage full. Download your work.','Бракує місця. Завантажте роботу.')
+  one('[data-save20]').textContent=JSON.stringify(read(key(),null))===JSON.stringify(a)?account24.draftLabel():L('Storage full. Download your work.','Бракує місця. Завантажте роботу.')
  };
  const info=msg=>{status.textContent=msg};
  function lock(on){
@@ -333,7 +333,7 @@ function notebook18(root,i,project=-1){
   all('.cells18 textarea').forEach(area=>area.readOnly=on);
   one('[data-stop]').hidden=!on;
   one('[data-all]').hidden=on;
-  root.classList.toggle('busy20',on)
+  root.classList.toggle('busy20',on);if(!on)setTimeout(()=>account24.settle(),0)
  }
  function stopKernel(){stop?.();stop=null;session=null;freshThrough=loadedThrough=-1;runs=0}
  function dispose(){stopKernel();redraws.forEach(r=>r.disconnect());redraws.clear()}
@@ -477,8 +477,8 @@ function notebook18(root,i,project=-1){
   const stored=read(key(),null),both=!p&&mode20!==2;
   const first=mode20===1?L('Write your own solve(n) instead of the TODO. Test it on eight inputs, then plot your results.','Замініть TODO у solve(n) власним кодом. Перевірте його на восьми значеннях і побудуйте графік.'):L('Run all cells to see two intermediate values, a comparison plot and eight tests. Change the formula and run again.','Запустіть усі комірки, щоб побачити два проміжні значення, порівняльний графік і вісім тестів. Змініть формулу й повторіть запуск.');
   const tabs=modes.map((name,j)=>(p&&j===1)||(j===2&&!read('import20.'+identity,null))?'':`<button data-tab20="${j}" aria-pressed="${j===mode20}">${name}</button>`).join('');
-  root.innerHTML=`<div class="notebook20">
-    <div class="switch20">${!p||tabs.includes('data-tab20="2"')?`<div class="line18 tabs18">${tabs}</div>`:''}<small data-save20>${L('Edits saved in this browser','Зміни зберігаються в браузері')}</small></div>
+  root.innerHTML=`<div class="notebook20" data-draft25="${key()}">
+    <div class="switch20">${!p||tabs.includes('data-tab20="2"')?`<div class="line18 tabs18">${tabs}</div>`:''}<button type="button" data-save20>${account24.draftLabel()}</button></div>
     ${both?`<div class="task20"><b>${esc(prompt18(i))}</b><details class="taskHelp23"><summary>${L('How to run','Як запустити')}</summary>${first}</details>
      ${mode20===1?`<details><summary>${L('Hints for n = 4','Підказки для n = 4')}</summary>${checkpoints19(i,4).slice(0,2).map(s=>`<p>${esc(s.q)} ${esc(s.hint)}</p>`).join('')}<a href="${base19(i,4)}">${L('Practise this calculation','Розібрати обчислення')} →</a></details>`:''}</div>`:''}
     ${mode20===2?`<div class="task20">${L('Imported code only. Check all cells before running. Only the bundled packages are available.','Імпортовано лише код. Перед запуском перевірте всі комірки. Доступні лише вбудовані пакети.')}</div>`:''}
@@ -508,6 +508,7 @@ function notebook18(root,i,project=-1){
     <small>${L('Shift + Enter runs a cell. Earlier cells run first if needed. Editing a previously run cell restarts Python on the next run. Run all and Test solution start from scratch. Tests run through the last definition of solve(n). The first launch downloads about 35 MB.','Shift + Enter запускає комірку. За потреби спершу виконуються попередні. Після зміни виконаної комірки Python перезапуститься під час наступного запуску. «Запустити все» й «Перевірити розв’язок» запускають Python з нуля. Для тестів виконується код до останнього визначення solve(n) включно. Для першого запуску потрібно завантажити близько 35 МБ.')}</small>
     <pre>${esc(imports18)}\n\nx = np.linspace(0, 2*np.pi, 100)\nplot(x, np.sin(x), "sin")\nplot(x, np.cos(x), "cos")\nnp.mean(np.sin(x))</pre>
     <small>${L('Use plot(x, y, label) for curves and image(A) for grayscale arrays. The browser includes NumPy and SciPy. Exported notebooks use Matplotlib in Jupyter. Opening a file imports Python cells only.','Для кривих використовуйте plot(x, y, label), для півтонових зображень — image(A). У браузері доступні NumPy та SciPy. Експортовані блокноти використовують Matplotlib у Jupyter. З файлу імпортуються лише комірки Python.')}</small></details></div>`;
+  one('[data-save20]').onclick=account24.open;
   list=one('.cells18');grades=one('.checks20');status=one('.status18');
   replace(valid(stored)?stored:bases());
   all('[data-tab20]').forEach(b=>b.onclick=()=>{
@@ -531,6 +532,7 @@ function notebook18(root,i,project=-1){
     const imported=readCells20(await file.text());
     if(!input.isConnected||busy)return;
     if(read('import20.'+identity,null)&&!confirm(L('Replace the previous import?','Замінити попередній імпорт?')))return;
+    if(account24.signed()&&!confirm(L('Sync the imported Python cells with your account? Only import code you trust and remove any credentials first.','Синхронізувати імпортовані комірки Python із профілем? Імпортуйте лише перевірений код і спочатку видаліть паролі й ключі.')))return;
     save('original20.'+identity,imported);save('import20.'+identity,imported);mode20=2;
     if(!p)remember19(i,'book','import');
     show();replace(imported);remember()

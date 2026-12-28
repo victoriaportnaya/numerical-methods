@@ -16,13 +16,16 @@ assert.deepEqual(a.get('done'),[1,7]);assert.deepEqual(a.get('done'),b.get('done
 a.write('savedLessons',[],10);a.merge(b.rows);assert.deepEqual(a.get('savedLessons'),[]);
 const map=new Map();let fail=false,latest;
 const fire={
- getFirestore:()=>({}),doc:(db,collection,uid)=>{assert.equal(collection,'progress');return uid},
+ getFirestore:()=>({}),doc:(db,collection,uid)=>{if(uid===undefined)return db+collection;assert.equal(collection,'progress');return uid},
+ collection:(_,name,id,dir)=>id+'/'+dir+'/',
+ getDocsFromServer:async path=>({docs:[...map.keys()].filter(k=>k.startsWith(path)).map(k=>({id:k.slice(path.length),data:()=>map.get(k)}))}),
+ onSnapshot:(path,opts,cb)=>{fire.getDocsFromServer(path).then(s=>cb({...s,metadata:{}}));return ()=>{}},
  serverTimestamp:()=>99,
  runTransaction:async(db,cb)=>{
   if(fail)throw Error('Disconnected');
   return cb({
    get:async key=>({exists:()=>map.has(key),data:()=>map.get(key)}),
-   set:(key,value)=>{assert.equal(value.version,1);assert.equal(value.updated,99);map.set(key,value);latest=value}
+   set:(key,value)=>{assert.equal(value.version,1);assert.equal(value.updated,99);map.set(key,value);if(!key.includes('/'))latest=value},delete:key=>map.delete(key)
   })
  }
 };
@@ -67,13 +70,42 @@ function device(){
  await second.signin('alice');
  assert.equal(second.run('done[0]'),3);
  assert.equal(second.run('solved[0]'),5);
+ assert.equal(second.run("read('cells18.3')[0]"),'test secret');
+ assert.equal(second.run("read('answer-5')"),'secret');
+ assert(!map.has('bob/drafts/cells18.3'));
+ second.run("save('cells18.3',['two']);save('exam19.0',{items:Array.from({length:10},()=>[2,3]),answers:Array(10).fill('4'),k:4,at:10})");
+ await second.click('.sync24');d.run("save('cells18.3',['one'])");await d.click('.sync24');
+ assert(d.q('.versions25 details'));
+ assert.equal(d.run("read('cells18.3')[0]"),'one');
+ assert.equal(d.run("read('exam19.0').k"),4);
+ await d.click('.versions25 button:last-child');
+ assert.equal(d.run("read('cells18.3')[0]"),'two');
+ d.run("save('answer-5','')");await d.click('.sync24');
+ assert(!map.has('alice/drafts/answer-5'));
  assert.equal(second.run('resume12(3)'),'#lesson/4/questions');
  second.run("save('done',[3,8])");await second.click('.sync24');
  d.run("save('done',[3,9])");await d.click('.sync24');
  assert.equal(d.run("done.sort().join(',')"),'3,8,9');
- fail=true;d.run("save('savedLessons',[5])");await d.click('.sync24');
+ fail=true;d.run("save('savedLessons',[5]);save('training19.1.2',{k:1,solo:false,hint:false,answer:'1/3',time:4})");await d.click('.sync24');
  assert(d.q('.warn24'));fail=false;await d.click('.sync24');
  await second.click('.sync24');assert.equal(second.run('savedLessons[0]'),5);
+ assert.equal(second.run("read('training19.1.2').answer"),'1/3');
+ assert.equal(second.run("read('unfinished19')['1.2'].k"),1);
+ const visit=(device,path)=>device.run('history.replaceState(null,"","#lesson/4/'+path+'");render()');
+ for(const [route,selector,code] of [
+  ['questions','.scratch25 textarea','A proof in progress'],
+  ['questions','[data-question="103"] input','2/3'],
+  ['studio/book/exercise','.cell20 textarea','# coding on two devices\nx = 4']
+ ]){
+  visit(d,route);visit(second,route);
+  const editor=d.q(selector);assert(editor,selector);
+  editor.value=code;editor.dispatchEvent(new d.w.Event('input',{bubbles:true}));
+  await d.click('.sync24');await second.click('.sync24');
+  assert.equal(second.q(selector).value,code);
+  assert(!latest.data.includes(code))
+ }
+ d.run("save('py-text-3','')");await d.click('.sync24');await second.click('.sync24');
+ assert.equal(second.run("read('py-text-3','starter')"),'');
  await d.click('.exit24');assert.equal(d.run("done.join(',')"),'3');
  assert.equal(d.run("read('cells18.3')[0]"),'guest secret');
  await d.signin('bob');assert.equal(d.run('done.length'),0);assert(!d.run("read('cells18.3',null)"));

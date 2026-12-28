@@ -1577,6 +1577,12 @@ function wireField(i){
  document.querySelectorAll('[data-switch11]').forEach(el=>el.onchange=()=>location.hash=caseLink(+el.value));
  document.querySelectorAll('[data-field]').forEach(el=>{
   const find=q=>el.querySelector(q);wireModel11(el,i);
+  function bindDraft(){
+   const input=find('[data-recalc] input');if(!input)return;
+   const key='case25.'+i+'.'+fieldState(i).variant;input.dataset.draft25=key;
+   input.value=read(key,'');input.oninput=()=>save(key,input.value)
+  }
+  bindDraft();
   function sync(){
    find('[data-badge]').textContent=fieldBadge(i);
    document.querySelectorAll('[data-meter11]').forEach(a=>a.innerHTML=caseMeter(i));
@@ -1594,7 +1600,7 @@ function wireField(i){
    }
    if(variant){
     fieldAttempt(i,'variant',+variant.dataset.set11);
-    find('[data-work]').innerHTML=fieldCalc(i);
+    find('[data-work]').innerHTML=fieldCalc(i);bindDraft();
     find('[data-set11][aria-pressed="true"]').focus()
    }
   };

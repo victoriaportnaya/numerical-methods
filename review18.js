@@ -65,10 +65,11 @@ function exam19(root,i){
     ${oral?model():`<h3>${esc(ex.q)}</h3>${field18()}<small>${L('Tolerance ±0.1%. Leave blank to skip.','Допуск ±0,1%. Залиште поле порожнім, щоб пропустити.')}</small>`}
     <div class="line18"><button data-back ${k?'':'disabled'}>← ${L('Back','Назад')}</button><button data-next class="primary18">${k===items.length-1?L('Finish','Завершити'):L('Next','Далі')+' →'}</button>${oral?link18(j,'film'):''}</div>
     <div class="status18" role="status"></div>
-    <small>${L('Each test resumes separately in this browser. A dot marks a saved attempt.','Кожен тест зберігається окремо в цьому браузері. Крапка позначає незавершену спробу.')}</small>
+    <small>${L('Sign in to resume each test across devices. A dot marks a saved attempt.','Увійдіть, щоб продовжувати тести на різних пристроях. Крапка позначає незавершену спробу.')}</small>
     ${oral?'':`<div class="examNav19">${items.map((_,h)=>`<button data-jump19="${h}" aria-pressed="${k===h}" class="${answers[h].trim()?'filled19':''}">${h+1}</button>`).join('')}</div>`}
     <a href="${url18(i,'plan/history')}">${L('Test history','Історія іспитів')} →</a></div>`;
   const input=one('input'),res=one('[role=status]');
+  root.querySelector('.read18').dataset.draft25='exam19.'+mode;
   const visit=h=>{state.k=h;persist();show()};
   if(input){
    input.value=answers[k];

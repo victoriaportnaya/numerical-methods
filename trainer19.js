@@ -142,7 +142,7 @@ function trainer19(root,i){
   if(finished){one('[data-again]').onclick=()=>launch(n);return}
   const input=one('input'),form=one('form'),hint=one('[data-hint19]'),res=one('[role=status]');
   root.querySelectorAll('[data-switch19]').forEach((b,j)=>b.onclick=()=>{if(state.solo===!!j)return;state.solo=!!j;state.answer='';state.hint=false;persist();show()});
-  input.value=state.answer;
+  input.dataset.draft25='training19.'+slot19(i,n);input.value=state.answer;
   input.oninput=()=>{state.answer=input.value;res.textContent='';persist()};
   hint.ontoggle=()=>{if(hint.isConnected&&state.hint!==hint.open){state.hint=hint.open;persist()}};
   form.onsubmit=e=>{
