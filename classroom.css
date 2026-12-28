@@ -7,7 +7,7 @@
 .nm-rail .statsBtn16 svg{flex:none}
 .study .bridges16{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
 .study.lesson-room .foot12 a:last-child{display:none}
-#further .studyTabs16{margin-bottom:14px}
+#further .studyTabs16{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
 #further .studyTabs16 a{display:flex;align-items:center;justify-content:center;padding:9px 5px}
 html.reading16 body:has(.hub-header) :is(main,footer){margin-left:0}
 html.reading16 body .hub-header{padding-left:16px}
@@ -112,7 +112,7 @@ body:has(.big16[open]){overflow:hidden}
 .study #steps16 .history16 li{background:var(--panel);font:540 .88rem/1.3 var(--sans);color:var(--copy);padding:8px 10px;border-radius:8px;margin:0}
 .study #steps16 .history16 li:before{content:none}
 .study #steps16 .history16 li[aria-current]{background:var(--paleblue);color:var(--link)}
-.prompt16{font:560 1.02rem var(--sans)}
+.prompt16{font:560 1.02rem/1.4 var(--sans)}
 .study #check16{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:13px 0 9px}
 .study #check16 label{display:flex;align-items:center;gap:10px;flex:3 1 230px;min-width:0;font:500 1.21rem var(--serif)}
 .study #check16 label input{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:10px;color:var(--strong);padding:11px 13px;font:500 1rem/1.4 var(--sans);width:0;flex:1;min-width:95px}

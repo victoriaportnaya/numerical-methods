@@ -98,8 +98,8 @@ function attachPlot(i){
     timer=setInterval(()=>{step(1);if(+s.value>=a[5])stop()},Math.max(55,Math.min(970,8500*a[6]/(a[5]-a[4]))));
     refreshButton()
   };
-  $('[data-preset16]').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;s.value=walks16[i].v;update()};
-  $('#restore').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;s.value=state.isLab?state.v:a[7];if(!state.isLab)save('parameter'+i,+s.value);update()};
+  $('[data-preset16]').onclick=()=>{stop();if(source)source.value=1.3;state.k=7;state.angle=45;if(i===9)state.step=2;s.value=walks16[i].v;update()};
+  $('#restore').onclick=()=>{stop();if(source)source.value=1.3;Object.assign(state,location16(i));s.value=state.isLab?state.v:a[7];if(!state.isLab)save('parameter'+i,+s.value);update()};
   if(i===4){const run=()=>{if($('#basins').open)fractal($('#fractal'),+$('#degree').value)};$('#basins').ontoggle=run;$('#degree').onchange=run}
   update();refreshButton();let lastWidth=box.clientWidth;
   const ro=new ResizeObserver(()=>{if(box.clientWidth!==lastWidth){lastWidth=box.clientWidth;update()}});ro.observe(box);

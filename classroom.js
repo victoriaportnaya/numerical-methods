@@ -6,7 +6,7 @@ const int16=(x,a,b,d)=>Number.isFinite(+x)?Math.max(a,Math.min(b,Math.round(+x))
 function location16(i){
  const r=route(),isLab=r[2]==='experiment'&&r[3]==='from',isGuide=r[2]==='further'&&r[3]==='2';
  const v=isLab||isGuide?snap16(i,parseFloat(r[4])):walks16[i].v;
- return {v,k:int16(r[5],0,100,7),angle:int16(r[6],-90,90,45),step:int16(r[7],0,2,0),isLab}
+ return {v,k:int16(r[5],0,100,i===9&&isGuide?3:7),angle:int16(r[6],-90,90,45),step:int16(r[7],0,2,0),isLab}
 }
 function linkLab16(i,s,back=false){
  return link16(i,(back?'further/2/':'experiment/from/')+[s.v,s.k,s.angle,s.step].join('/'))
@@ -18,7 +18,7 @@ function math16(tex){
 }
 function studyNav16(i,old){
  const pane=int16(route()[3],1,3,1),q=analysis16[i],w=walks16[i];
- const nav=`<nav class="sub14 studyTabs16" aria-label="${L('Theory sections','Підрозділи теорії')}">${[L('Foundations','Теорія методу'),L('From graph to formula','Від графіка до формули'),L('Analysis & limits','Аналіз і межі')].map((t,n)=>`<a ${n+1===pane?'aria-current="page"':''} href="${link16(i,'further'+(n?'/'+(n+1):''))}">${t}</a>`).join('')}</nav>`;
+ const nav=`<div role="navigation" class="sub14 studyTabs16" aria-label="${L('Theory sections','Підрозділи теорії')}">${[L('Foundations','Теорія методу'),L('From graph to formula','Від графіка до формули'),L('Analysis & limits','Аналіз і межі')].map((t,n)=>`<a ${n+1===pane?'aria-current="page"':''} href="${link16(i,'further'+(n?'/'+(n+1):''))}">${t}</a>`).join('')}</div>`;
  if(pane===1)return nav+advancedTheory(i,true);
  if(pane===3)return nav+`<div class="notes16"><div class="cost16"><strong>${esc(q.cost)}</strong><span>${L('Computational cost','Обчислювальні витрати')}</span></div>
  ${[L('When the method works','Коли метод працює'),L('Counterexample or limitation','Контрприклад або обмеження'),L('In practice','На практиці')].map((t,j)=>`<section><h3>${t}</h3><p>${prose(esc([q.rate,q.trap,q.use][j][lang]))}</p></section>`).join('')}
@@ -86,7 +86,7 @@ function bindStudio16(i){
  };
  stage.onpointerdown=e=>{if(e.button===0){stop();stage.setPointerCapture(e.pointerId);drag(e)}};
  stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
- get('[data-restore16]').onclick=()=>{stop();Object.assign(s,{v:walks16[i].v,k:7,angle:45});draw()};
+ get('[data-restore16]').onclick=()=>{stop();Object.assign(s,{v:walks16[i].v,k:i===9?[3,6,7][s.step]:7,angle:45});draw()};
  play.onclick=()=>{
   if(timer){stop();return}
   const power=i===9,lo=power?0:labs[i][4],hi=power?(s.v>=3.5?100:15):labs[i][5],inc=power?1:labs[i][6],key=power?'k':'v';
@@ -159,7 +159,8 @@ function wireChecks16(i){
    return
   }
   box.innerHTML+=`<div class="prompt16">${L('Calculate','Обчисліть')} <b>${esc(s.key)}</b> · ${n+1}/3</div>
-  <form id="check16"><label>${esc(s.key)} = <input name="result" aria-label="${esc(s.key)}" autocomplete="off" required placeholder="${L('Fraction or number','Дріб або число')}"></label>
+  <p id="instruction16">${esc(s.cue[lang])}</p>
+  <form id="check16"><label>${esc(s.key)} = <input name="result" aria-describedby="instruction16" aria-label="${esc(s.key)}" autocomplete="off" required placeholder="${L('Fraction or number','Дріб або число')}"></label>
   <button>${L('Check','Перевірити')}</button></form>
   <small>${L('Use a fraction or at least five significant digits. Scientific notation is accepted.','Введіть дріб або щонайменше п’ять значущих цифр. Можна вводити числа на зразок 1e-5.')}</small>
   <div class="response16" role="status"></div><button data-hint16>${L('Hint','Підказка')}</button>
