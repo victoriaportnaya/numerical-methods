@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q),pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function read(key,fallback){try{return JSON.parse(localStorage.getItem('nm.'+key))??fallback}catch{return fallback}}
-function save(key,v){try{localStorage.setItem('nm.'+key,JSON.stringify(v))}catch{}}
+function read(key,fallback){return account24.read(key,fallback)}
+function save(key,v){account24.save(key,v)}
 let lang=read('lang',1),L=(a,b)=>lang?b:a,done=read('done',[]),solved=read('solved',[]),opened=new Set(),dispose=()=>{},active=0,mode='py',filter=-1;
 const svgs={play:'<path fill="currentColor" stroke="none" d="M6 3v18l15-9z"/>',pause:'<path stroke-width="3.5" d="M8 5v14m8-14v14"/>',expand:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>',shrink:'<path d="M10 4v6H4m10-6v6h6M4 14h6v6m4 0v-6h6"/>',plus:'<path d="M12 3v18M3 12h18"/>',close:'<path d="M5 5l14 14M5 19L19 5"/>',check:'<path d="m4 12 5 5L20 6"/>',menu:'<path d="M2 8h20M2 16h20"/>',rotate:'<path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/>',orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.7" transform="rotate(-32 12 12)"/><circle cx="12" cy="12" r="7.7"/>'};
 const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+svgs[k]+'</svg>',label=(el,t)=>{el.title=t;el.setAttribute('aria-label',t)};
@@ -12,7 +12,7 @@ function info(){
   <p>${L('How can we solve a problem when an exact formula is unavailable or too costly to evaluate? Work through ten modules to design algorithms, analyze their error and convergence, and test them against known solutions.','Як розв’язати задачу, коли точної формули немає або її обчислення надто складне? У десяти модулях ви навчитеся будувати алгоритми, аналізувати їхні похибки й збіжність та перевіряти результати на відомих розв’язках.')}</p>
   <h3>${L('Prerequisites','Необхідна підготовка')}</h3><p>${L('Linear Algebra II, Multivariate Analysis, Differential Equations.','Лінійна алгебра II, математичний аналіз функцій багатьох змінних, диференціальні рівняння.')}</p>
   <h3>${L('Case studies','Практикум')}</h3><p>${L('Each lesson has a case study with a worked solution, a model you can adjust, and three calculations. Choose the correct answer and solve at least one calculation. The 30 cases are tracked separately from the 90 problems.','У кожному уроці є кейс із розв’язанням, інтерактивною моделлю та трьома розрахунками. Виберіть правильну відповідь і виконайте хоча б один розрахунок. Прогрес у 30 кейсах і 90 задачах обліковується окремо.')}</p>
-  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run Python or JavaScript in your browser or copy the companion scripts into MATLAB. Your progress and code edits stay in this browser. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте Python або JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Прогрес і зміни коду зберігаються в цьому браузері. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
+  <h3>${L('Studying here','Як працювати з курсом')}</h3><p>${L('Edit and run Python or JavaScript in your browser or copy the companion scripts into MATLAB. Sign in with Google to sync progress. Code edits stay in this browser. Use the button by the lesson title to mark it complete.','Редагуйте й запускайте Python або JavaScript у браузері або скопіюйте відповідні скрипти в MATLAB. Увійдіть через Google, щоб синхронізувати прогрес. Зміни коду зберігаються в цьому браузері. Позначайте пройдені уроки кнопкою біля назви уроку.')}</p>
   <p>${L('Additional topics follow the syllabus of Jeffrey R. Chasnov’s','Додаткові теми дібрано за програмою курсу Джеффрі Р. Часнова')} <a class="under" target="_blank" rel="noopener" href="https://www.coursera.org/learn/numerical-methods-engineers">Numerical Methods for Engineers</a> (HKUST, Coursera). ${L('This course is independent.','Це незалежний курс.')}</p>`;
   $('#modal').showModal()
 }
@@ -450,4 +450,4 @@ document.addEventListener('keydown',ev=>{
  }
  if(ev.key==='Escape'&&reading16&&$('#read16')&&!document.querySelector('dialog[open]')&&!ev.defaultPrevented)$('#read16').click();if(ev.key==='Escape')hideMenu(true);if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&!$('dialog[open]')&&!$('.surface.full')&&!['TEXTAREA','INPUT'].includes(ev.target.tagName)){ev.preventDefault();quickSearch()}});
 window.addEventListener('hashchange',()=>render());try{history.scrollRestoration='manual'}catch{}
-render();
+render();account24.start();

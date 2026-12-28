@@ -113,7 +113,7 @@ function bindStudio16(i){
 }
 
 
-// Keep attempts, first-try results and review dates only in the local browser.
+// Keep attempts, first-try results and review dates together.
 const day16=86400000;
 function mastery16(i){
  const entries=read('checks16.'+i,{});
@@ -196,7 +196,7 @@ function progress16(){
  const t=L('Step practice','Практика за кроками');
  d.innerHTML=`<section class="report16"><div class="trail16"><h2>${t}</h2><button aria-label="${L('Close','Закрити')}">${icon('close')}</button></div>
  <div class="summary16"><div>${sum('passed')}/90<small>${L('Steps solved','Виконано кроків')}</small></div><div>${sum('good')}/${sum('tries')}<small>${L('Correct / attempts','Правильні / спроби')}</small></div><div>${soon.length}<small>${L('Lessons to review','Уроків на повторення')}</small></div></div>
- <p>${L('A mistake or hint puts a lesson in review. Independent successes schedule reviews after 1, 3, 7 and 14 days. Saved in this browser only.','Помилка або підказка додає урок до повторення. Після самостійних відповідей повторення заплановано через 1, 3, 7 і 14 днів. Дані зберігаються у цьому браузері.')}</p>
+ <p>${L('A mistake or hint puts a lesson in review. Independent successes schedule reviews after 1, 3, 7 and 14 days.','Помилка або підказка додає урок до повторення. Після самостійних відповідей повторення заплановано через 1, 3, 7 і 14 днів.')}</p>
  <div class="reports16">${all.sort((a,b)=>Number(b.repeat)-Number(a.repeat)).map(a=>`<a href="${link16(a.i,'questions/steps')}"><b>${pad(a.i+1)} · ${esc(titles[a.i][lang])}</b><small>${a.repeat?L('Review','Повторити')+' · ':''}${a.passed}/3 →</small></a>`).join('')}</div></section>`;
  d.querySelector('button').onclick=()=>d.close();
  d.querySelectorAll('a').forEach(a=>a.onclick=()=>d.close());d.showModal()

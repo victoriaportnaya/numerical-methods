@@ -1,0 +1,31 @@
+.hub-header .nm-top #account24{position:relative;display:flex;flex:none;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:36px;font:590 .86rem/1.22 var(--sans);border-radius:12px;color:var(--link);background:var(--paleblue);border:1px solid var(--edge)}
+.hub-header .nm-top #account24:hover{border-color:var(--link)}
+#account24 i{position:absolute;top:0;right:-1px;width:10px;height:10px;background:#008c5c;border:2px solid var(--sheet);border-radius:50%}
+#account24[data-state=guest] i{display:none}
+#account24[data-state=warning] i{background:#e99221}
+#account24[data-state=sync] i{background:#3376ed}
+#profile24{box-sizing:border-box;width:min(432px,94vw);max-height:92dvh;color:var(--strong);background:var(--sheet);border:1px solid var(--edge);padding:0;border-radius:22px;box-shadow:0 28px 88px #02184530;overflow:auto}
+#profile24::backdrop{background:#07183d66}
+#profile24 section{padding:26px;display:flex;flex-direction:column;gap:12px;font:475 1rem/1.5 var(--sans);letter-spacing:-.01em}
+#profile24 .close24{position:absolute;right:13px;top:13px;width:35px;height:35px;border-radius:50%;background:var(--panel);color:var(--copy);display:grid;place-items:center;padding:0}
+#profile24 h2{font:650 1.42rem/1.25 var(--sans);margin:0 24px 0 0;color:var(--strong);letter-spacing:-.035em}
+#profile24 p,#profile24 small{margin:0;color:var(--copy);font:inherit}
+#profile24 .who24{overflow-wrap:anywhere;font:540 .96rem/1.4 var(--sans)}
+#profile24 .summary24{display:flex;gap:8px;justify-content:space-between;color:var(--link);background:var(--paleblue);border-radius:12px;padding:13px;font-size:.93rem}
+#profile24 .state24{font-size:.89rem;color:var(--label)}
+#profile24 .state24.warn24{padding:10px 12px;background:#fff1c9;color:#714503;border-radius:10px}
+#profile24 small{font-size:.82rem;line-height:1.5;color:var(--label);border-top:1px solid var(--edge);padding-top:12px}
+#profile24 section button{cursor:pointer;border:1px solid var(--edge);border-radius:11px;min-height:42px;background:var(--panel);color:var(--link);font:570 .95rem/1.3 var(--sans);padding:9px 12px;display:flex;align-items:center;justify-content:center;gap:10px}
+#profile24 section button:hover:enabled{border-color:var(--link)}
+#profile24 section button:disabled{opacity:.62;cursor:default}
+#profile24 section button[hidden]{display:none}
+#profile24 section .google24{background:white;color:#1f1f1f;border-color:#747775;font:500 15px/1.2 Arial,sans-serif}
+#profile24 section .google24:hover:enabled{background:#f5f8ff}
+#profile24 section .sync24{color:white;background:#2453ce}
+#profile24 section :is(.exit24,.guest24){border-color:transparent;background:none}
+@media(max-width:760px),(min-width:1051px) and (max-width:1150px){
+ .hub-header .nm-top #account24{width:34px;min-height:34px;border-radius:50%;padding:0}
+ #account24 span{display:none}
+}
+@media(max-width:373px){.hub-header .nm-top #menu,.hub-header #mobileSearch,.hub-header #nightMode{width:28px}.hub-header .nm-top{gap:1px;padding-inline:3px}.hub-header .nm-top .hub-mobile-title svg{width:30px}}
+@media print{#account24,#profile24{display:none!important}}

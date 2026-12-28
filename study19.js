@@ -130,7 +130,7 @@ function plan19(root,i){
   return `<div class="read18">${inProgress+rows||empty(L('No exam attempts yet.','Ще немає спроб іспиту.'))}${corrected.length?`<details><summary>${L('Corrected mistakes','Виправлені помилки')} · ${corrected.length}</summary>${corrected.map(s=>item(base19(s.i,s.n),heading(s.i),activity19(s.n)+' · '+date(s.time),L('Review','Згадати'))).join('')}</details>`:''}${link18(i,'test')}</div>`
  }
  function show(){
-  root.innerHTML=`<div class="line18 tabs18">${tabs.map((t,k)=>`<button data-tab19="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>${[today,errors,past][tab]()}<small>${L('Progress is stored on this device in this browser. Up to 20 completed exams are retained.','Прогрес зберігається в цьому браузері на пристрої. Залишаються останні 20 завершених іспитів.')}</small>`;
+  root.innerHTML=`<div class="line18 tabs18">${tabs.map((t,k)=>`<button data-tab19="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>${[today,errors,past][tab]()}<small>${L('Sign in with Google to sync progress. Up to 20 completed exams are retained.','Для синхронізації прогресу увійдіть через Google. Залишаються останні 20 завершених іспитів.')}</small>`;
   root.querySelectorAll('[data-filter19]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter19;page=0;show()});
   root.querySelectorAll('[data-page19]').forEach(b=>b.onclick=()=>{page+=+b.dataset.page19;show();root.scrollIntoView({block:'start'})});
   const size=root.querySelector('[data-limit19]');if(size)size.onchange=()=>{save('limit19',+size.value);plan19(root,i)};

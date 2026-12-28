@@ -32,6 +32,7 @@ function hubBar(page,toolsNM,toggle,find){
  ${page==='home'?`<strong class="top11">${current}</strong>`:`<a class="nm-crumb" href="#home">${L('My dashboard','Мій кабінет')}</a>${nmGlyph('angle')}<strong>${current}${isLesson?' '+pad(active+1):''}</strong>`}
  ${isLesson?`<button type="button" id="read16"></button>`:''}${toolsNM}<button id="mobileSearch"  aria-label="${find}">${loupe}</button>
  <button id="nightMode" aria-pressed="${nightView}">${nmGlyph(nightView?'sun':'moon')}</button>
+ <button type="button" id="account24" aria-haspopup="dialog"></button>
  <button class="about nm-info" aria-label="${L('Course details','Про курс')}" title="${L('Course details','Про курс')}">${nmGlyph('cap')}</button></div>
  <button id="railShade" tabindex="-1" aria-label="${L('Close menu','Закрити меню')}"></button>
  <div class="nm-rail" id="nav" role="navigation" aria-label="${L('Course navigation','Навігація курсом')}">
@@ -62,7 +63,7 @@ function header(page){
  const title=L('Numerical Methods','Чисельні методи'),find=L('Search lessons','Пошук уроків');
  const toolsNM=`<div class="nm-tools"><button id="fontSize" aria-pressed="${!!enlarged}">A+</button><div class="nm-lang"><button aria-label="English" aria-pressed="${!lang}" data-lang="0">EN</button><span>/</span><button aria-label="Українська" aria-pressed="${!!lang}" data-lang="1">UA</button></div></div>`;
  const toggle=`<button id="menu" aria-label="${L('Menu','Меню')}" aria-expanded="false" aria-controls="nav">${nmGlyph('menu')}</button>`;
- $('header').innerHTML=hubBar(page,toolsNM,toggle,find);
+ $('header').innerHTML=hubBar(page,toolsNM,toggle,find);account24.paint();
  $('#nightMode').onclick=()=>{nightView=!nightView;save('night',nightView);hubSyncTheme()};
  const magnify=()=>{const b=$('#fontSize');b.textContent=enlarged?'A−':'A+';b.setAttribute('aria-pressed',!!enlarged);
     label(b,enlarged?L('Standard text size','Звичайний розмір тексту'):L('Enlarge text','Збільшити текст'));
